@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Button-Designer</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%23c8362d'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="dot"></span>Button-Designer</div>
+    <label class="size-select">
+      <span>Größe</span>
+      <select id="size">
+        {% for s in sizes %}
+        <option value="{{ s.key }}" {% if s.key == default_size %}selected{% endif %}>{{ s.label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button id="clear" class="ghost" type="button">Leinwand leeren</button>
+    <button id="download" class="primary" type="button">PNG herunterladen</button>
+  </header>
+
+  <main class="layout">
+    <aside class="panel">
+      <section>
+        <h2>Bild</h2>
+        <label class="dropzone" id="dropzone">
+          <input id="upload" type="file" accept="image/*" hidden>
+          <strong>Bild wählen</strong>
+          <span>oder hierher ziehen</span>
+        </label>
+        <div class="row">
+          <button id="fit-image" type="button">Einpassen</button>
+          <button id="rotate" type="button">90° drehen</button>
+        </div>
+        <p class="hint">Ziehen zum Verschieben, Mausrad oder Ecken zum Zoomen.</p>
+      </section>
+
+      <section>
+        <h2>Text</h2>
+        <textarea id="text-value" rows="2" placeholder="Dein Text"></textarea>
+        <div class="row">
+          <select id="font">
+            <option value="Helvetica, Arial, sans-serif">Helvetica</option>
+            <option value="Georgia, serif">Georgia</option>
+            <option value="'Courier New', monospace">Courier</option>
+            <option value="Impact, 'Arial Black', sans-serif">Impact</option>
+            <option value="'Comic Sans MS', 'Chalkboard SE', cursive">Comic</option>
+          </select>
+          <input id="text-color" type="color" value="#111111" title="Textfarbe">
+        </div>
+        <label class="slider">Größe <input id="text-size" type="range" min="8" max="120" value="40"></label>
+        <button id="add-text" type="button">Text hinzufügen</button>
+      </section>
+
+      <section>
+        <h2>Hintergrund</h2>
+        <div class="row">
+          <input id="bg-color" type="color" value="#ffffff" title="Hintergrundfarbe">
+          <button id="bg-clear" type="button">Transparent</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>Auswahl</h2>
+        <div class="row">
+          <button id="forward" type="button">Nach vorne</button>
+          <button id="backward" type="button">Nach hinten</button>
+        </div>
+        <button id="delete" class="danger" type="button">Löschen</button>
+      </section>
+    </aside>
+
+    <section class="stage" id="stage">
+      <div class="canvas-wrap"><canvas id="editor"></canvas></div>
+      <label class="guides-toggle"><input id="guides" type="checkbox" checked> Hilfslinien</label>
+      <ul class="legend">
+        <li><i class="l-paper"></i>Papiereinlage <span data-mm="paper"></span></li>
+        <li><i class="l-outer"></i>Außenkante <span data-mm="outer"></span></li>
+        <li><i class="l-motif"></i>Max. Motiv <span data-mm="motif"></span></li>
+        <li><i class="l-safe"></i>Text/Sicherheit <span data-mm="safe"></span></li>
+      </ul>
+    </section>
+
+    <aside class="preview">
+      <h2>Vorschau</h2>
+      <div class="badge"><img id="preview" alt="Vorschau des fertigen Buttons"></div>
+      <p id="preview-label" class="preview-label"></p>
+      <p id="export-info" class="hint"></p>
+    </aside>
+  </main>
+
+  <script src="{{ url_for('static', filename='vendor/fabric.min.js') }}"></script>
+  <script type="module" src="{{ url_for('static', filename='js/tools.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,168 @@
+:root {
+  --accent: #c8362d;
+  --accent-dark: #a32a22;
+  --ink: #1d232b;
+  --muted: #6b7480;
+  --line: #e2e5e9;
+  --bg: #f2f3f5;
+  --panel: #ffffff;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+h2 {
+  margin: 0 0 0.6rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+button, select, textarea, input[type="color"] {
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+}
+
+button {
+  padding: 0.45rem 0.8rem;
+  cursor: pointer;
+}
+button:hover { border-color: var(--muted); }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+button.primary:hover { background: var(--accent-dark); }
+button.ghost { background: transparent; }
+button.danger { color: var(--accent); width: 100%; margin-top: 0.5rem; }
+
+select { padding: 0.4rem 0.5rem; }
+textarea { width: 100%; padding: 0.5rem; resize: vertical; }
+input[type="color"] { width: 2.6rem; height: 2.2rem; padding: 2px; }
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.7rem 1.2rem;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; margin-right: auto; }
+.brand .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); }
+.size-select { display: flex; align-items: center; gap: 0.5rem; color: var(--muted); }
+
+.layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 280px 1fr 260px;
+  min-height: 0;
+}
+
+.panel {
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+  padding: 1rem;
+  overflow-y: auto;
+}
+.panel section { padding-bottom: 1.1rem; margin-bottom: 1.1rem; border-bottom: 1px solid var(--line); }
+.panel section:last-child { border-bottom: 0; }
+.panel section > button:not(.danger) { width: 100%; margin-top: 0.5rem; }
+
+.row { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
+.row > button, .row > select { flex: 1; }
+
+.slider { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.6rem; color: var(--muted); font-size: 0.9rem; }
+.slider input { flex: 1; accent-color: var(--accent); }
+
+.hint { font-size: 0.8rem; color: var(--muted); margin: 0.5rem 0 0; }
+
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 1.2rem 0.5rem;
+  border: 2px dashed var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: center;
+}
+.dropzone span { font-size: 0.85rem; color: var(--muted); }
+.dropzone:hover, .dropzone.dragging { border-color: var(--accent); background: #fdf3f2; }
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 1.5rem;
+}
+.stage.dragging { outline: 2px dashed var(--accent); outline-offset: -12px; }
+
+/* Schachbrett zeigt, was im Export transparent bleibt. */
+.canvas-wrap {
+  border-radius: 6px;
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.08);
+  background-color: #fff;
+  background-image:
+    linear-gradient(45deg, #eef0f2 25%, transparent 25%),
+    linear-gradient(-45deg, #eef0f2 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #eef0f2 75%),
+    linear-gradient(-45deg, transparent 75%, #eef0f2 75%);
+  background-size: 20px 20px;
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+}
+
+.guides-toggle { color: var(--muted); font-size: 0.9rem; }
+
+.legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem 1.2rem; list-style: none; padding: 0; margin: 0; font-size: 0.85rem; }
+.legend li { display: flex; align-items: center; gap: 0.4rem; }
+.legend span { color: var(--muted); }
+.legend i { width: 22px; border-top: 2px solid; }
+.legend .l-paper { border-color: #9aa3ad; border-top-style: dashed; }
+.legend .l-outer { border-color: #1d232b; }
+.legend .l-motif { border-color: #d2453c; border-top-style: dashed; }
+.legend .l-safe { border-color: #2f7ad1; border-top-style: dotted; }
+
+.preview {
+  background: var(--panel);
+  border-left: 1px solid var(--line);
+  padding: 1rem;
+  text-align: center;
+}
+
+.badge {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  margin: 1rem auto;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25), inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+.badge img { width: 100%; height: 100%; display: block; }
+/* Glanzlicht deutet die gewoelbte Folie des Buttons an. */
+.badge::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 25%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 45%),
+    radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) 62%, rgba(0, 0, 0, 0.22) 100%);
+  pointer-events: none;
+}
+.preview-label { font-weight: 600; margin: 0; }

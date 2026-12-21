@@ -1,0 +1,15 @@
+.git
+.gitignore
+.venv
+.claude
+.playwright-mcp
+**/__pycache__
+.pytest_cache
+.mypy_cache
+.ruff_cache
+tests
+docs
+Dockerfile
+fly.toml
+.env
+.env.*
