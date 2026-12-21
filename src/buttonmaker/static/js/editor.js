@@ -1,6 +1,8 @@
 // Fabric.js wird als UMD-Bundle geladen und haengt am globalen Objekt.
 const { Canvas, Circle, FabricImage, IText, Point } = window.fabric;
 
+import { buildCurvedText } from "./curved-text.js";
+
 // Feste Pixelgroesse der Arbeitsflaeche; die echte Groesse in mm entsteht erst beim Export.
 export const CANVAS_PX = 520;
 const CENTER = CANVAS_PX / 2;
@@ -24,6 +26,7 @@ export class ButtonEditor {
       height: CANVAS_PX,
       preserveObjectStacking: true,
       backgroundColor: "#ffffff",
+      targetFindTolerance: 6,
     });
     // Alles ausserhalb der Papiereinlage wird abgeschnitten - in der Ansicht und im Export.
     this.canvas.clipPath = new Circle({
@@ -36,6 +39,15 @@ export class ButtonEditor {
 
     this.buildGuides();
     this.bindCanvasEvents();
+    this.bindTouchGestures();
+  }
+
+  // Anzeige an den verfuegbaren Platz anpassen (Handy); intern bleiben es CANVAS_PX,
+  // Fabric rechnet Zeigerkoordinaten bei cssOnly selbst um.
+  fitTo(displayPx) {
+    const px = `${Math.round(displayPx)}px`;
+    this.canvas.setDimensions({ width: px, height: px }, { cssOnly: true });
+    this.canvas.calcOffset();
   }
 
   get pxPerMm() {
@@ -44,6 +56,10 @@ export class ButtonEditor {
 
   radiusPx(ring) {
     return (this.size[`${ring}_mm`] * this.pxPerMm) / 2;
+  }
+
+  static isCurved(obj) {
+    return Boolean(obj?.curvedText);
   }
 
   contentObjects() {
@@ -100,15 +116,126 @@ export class ButtonEditor {
     });
     this.canvas.on("object:removed", changed);
 
+    // Bogentext durch Ziehen um die Buttonmitte drehen.
+    let drag = null;
+    const pointerAngle = (e) => {
+      const p = this.canvas.getScenePoint(e);
+      return (Math.atan2(p.x - CENTER, -(p.y - CENTER)) * 180) / Math.PI;
+    };
+    this.canvas.on("mouse:down", (opt) => {
+      if (!ButtonEditor.isCurved(opt.target) || this.pinch) return;
+      drag = {
+        target: opt.target,
+        start: pointerAngle(opt.e),
+        offset: opt.target.curvedText.offsetDeg,
+      };
+    });
+    this.canvas.on("mouse:move", (opt) => {
+      if (!drag || this.pinch) return;
+      let deg = drag.offset + pointerAngle(opt.e) - drag.start;
+      deg = ((((deg + 180) % 360) + 360) % 360) - 180;
+      drag.target = this.updateCurvedText(drag.target, { offsetDeg: Math.round(deg) }, false);
+    });
+    this.canvas.on("mouse:up", () => {
+      if (!drag) return;
+      drag = null;
+      this.emitChange();
+    });
+
     // Mausrad zoomt das ausgewaehlte Objekt um seinen Mittelpunkt, nicht die Ansicht.
     this.canvas.on("mouse:wheel", (opt) => {
       const obj = this.canvas.getActiveObject();
       if (!obj) return;
       opt.e.preventDefault();
       const factor = Math.exp(-opt.e.deltaY / 500);
-      this.scaleAroundCenter(obj, factor);
+      if (ButtonEditor.isCurved(obj)) {
+        const size = Math.max(4, obj.curvedText.fontSize * factor);
+        this.updateCurvedText(obj, { fontSize: size });
+      } else {
+        this.scaleAroundCenter(obj, factor);
+      }
       this.emitChange();
     });
+  }
+
+  // Zwei Finger: ausgewaehltes Objekt zoomen und drehen (Fabric kennt keine Pinch-Gesten).
+  bindTouchGestures() {
+    const el = this.canvas.upperCanvasEl;
+    const geometry = (touches) => {
+      const [a, b] = touches;
+      const dx = b.clientX - a.clientX;
+      const dy = b.clientY - a.clientY;
+      return { dist: Math.hypot(dx, dy), angle: (Math.atan2(dy, dx) * 180) / Math.PI };
+    };
+
+    el.addEventListener(
+      "touchstart",
+      (e) => {
+        if (e.touches.length !== 2) return;
+        e.preventDefault();
+        // Laufende Geste nicht neu erfassen, sonst wuerden die temporaeren Sperren
+        // als Originalzustand gespeichert.
+        if (this.pinch) return;
+        const obj = this.canvas.getActiveObject();
+        if (!obj) return;
+        // IText sperrt im Bearbeitungsmodus selbst die Bewegung und stellt die Sperren
+        // beim Verlassen wieder her; das wuerde mit unseren Sperren kollidieren.
+        if (obj.isEditing) obj.exitEditing();
+        const g = geometry(e.touches);
+        this.pinch = {
+          obj,
+          dist: g.dist,
+          angle: g.angle,
+          scale: obj.scaleX,
+          objAngle: obj.angle,
+          fontSize: obj.curvedText?.fontSize,
+          offsetDeg: obj.curvedText?.offsetDeg,
+          locks: [obj.lockMovementX, obj.lockMovementY],
+        };
+        // Waehrend der Geste soll der erste Finger das Objekt nicht verschieben.
+        obj.set({ lockMovementX: true, lockMovementY: true });
+      },
+      { passive: false },
+    );
+
+    el.addEventListener(
+      "touchmove",
+      (e) => {
+        if (!this.pinch || e.touches.length !== 2) return;
+        e.preventDefault();
+        const g = geometry(e.touches);
+        const ratio = g.dist / this.pinch.dist;
+        const rot = g.angle - this.pinch.angle;
+        const p = this.pinch;
+        if (ButtonEditor.isCurved(p.obj)) {
+          p.obj = this.updateCurvedText(
+            p.obj,
+            { fontSize: Math.max(4, p.fontSize * ratio), offsetDeg: Math.round(p.offsetDeg + rot) },
+            false,
+          );
+          p.obj.set({ lockMovementX: true, lockMovementY: true });
+        } else {
+          const center = p.obj.getCenterPoint();
+          const s = p.scale * ratio;
+          p.obj.set({ scaleX: s, scaleY: s, angle: p.objAngle + rot });
+          p.obj.setPositionByOrigin(center, "center", "center");
+          p.obj.setCoords();
+          this.canvas.requestRenderAll();
+        }
+        this.emitChange();
+      },
+      { passive: false },
+    );
+
+    const end = (e) => {
+      if (!this.pinch || e.touches.length >= 2) return;
+      const { obj, locks } = this.pinch;
+      obj.set({ lockMovementX: locks[0], lockMovementY: locks[1] });
+      this.pinch = null;
+      this.emitChange();
+    };
+    el.addEventListener("touchend", end);
+    el.addEventListener("touchcancel", end);
   }
 
   scaleAroundCenter(obj, factor) {
@@ -125,7 +252,19 @@ export class ButtonEditor {
     const factor =
       newSize.motif_mm / newSize.paper_mm / (old.motif_mm / old.paper_mm);
     this.canvas.discardActiveObject();
+    this.size = newSize;
     for (const obj of this.contentObjects()) {
+      if (ButtonEditor.isCurved(obj)) {
+        // Radius ist relativ zur Sicherheitszone gespeichert und passt sich selbst an.
+        const { fontSize, spacing } = obj.curvedText;
+        this.updateCurvedText(
+          obj,
+          { fontSize: fontSize * factor, spacing: spacing * factor },
+          false,
+          false,
+        );
+        continue;
+      }
       const c = obj.getCenterPoint();
       const moved = new Point(
         CENTER + (c.x - CENTER) * factor,
@@ -135,7 +274,6 @@ export class ButtonEditor {
       obj.setPositionByOrigin(moved, "center", "center");
       obj.setCoords();
     }
-    this.size = newSize;
     this.buildGuides();
     this.emitChange();
   }
@@ -190,9 +328,73 @@ export class ButtonEditor {
     return obj;
   }
 
+  addCurvedText(spec) {
+    const group = buildCurvedText(spec, new Point(CENTER, CENTER), this.radiusPx("safe"));
+    if (!group) return null;
+    this.canvas.add(group);
+    this.canvas.setActiveObject(group);
+    return group;
+  }
+
+  // Ersetzt ein Objekt an derselben Ebenenposition (Bogentext wird immer neu gebaut).
+  replaceObject(oldObj, newObj, select = true) {
+    const index = this.canvas.getObjects().indexOf(oldObj);
+    const wasActive = this.canvas.getActiveObject() === oldObj;
+    this.canvas.remove(oldObj);
+    this.canvas.insertAt(index, newObj);
+    if (select && wasActive) this.canvas.setActiveObject(newObj);
+    this.canvas.requestRenderAll();
+    return newObj;
+  }
+
+  updateCurvedText(group, patch, emit = true, select = true) {
+    const spec = { ...group.curvedText, ...patch };
+    const next = buildCurvedText(spec, new Point(CENTER, CENTER), this.radiusPx("safe"));
+    if (!next) return group;
+    this.replaceObject(group, next, select);
+    if (emit) this.emitChange();
+    return next;
+  }
+
+  // Wandelt zwischen geradem Text (IText) und Bogentext um.
+  convertText(obj, curve) {
+    if (curve && obj instanceof IText) {
+      const spec = {
+        text: obj.text,
+        fontFamily: obj.fontFamily,
+        fill: obj.fill,
+        fontSize: obj.fontSize * obj.scaleY,
+        ...curve,
+      };
+      const next = buildCurvedText(spec, new Point(CENTER, CENTER), this.radiusPx("safe"));
+      return next ? this.replaceObject(obj, next) : obj;
+    }
+    if (!curve && ButtonEditor.isCurved(obj)) {
+      const { text, fontFamily, fill, fontSize } = obj.curvedText;
+      const next = new IText(text, {
+        fontFamily,
+        fill,
+        fontSize,
+        textAlign: "center",
+        originX: "center",
+        originY: "center",
+        left: CENTER,
+        top: CENTER,
+      });
+      return this.replaceObject(obj, next);
+    }
+    return obj;
+  }
+
   rotateActive(delta) {
     const obj = this.canvas.getActiveObject();
     if (!obj) return;
+    if (ButtonEditor.isCurved(obj)) {
+      let deg = obj.curvedText.offsetDeg + delta;
+      deg = ((((deg + 180) % 360) + 360) % 360) - 180;
+      this.updateCurvedText(obj, { offsetDeg: deg });
+      return;
+    }
     obj.rotate((obj.angle + delta) % 360);
     obj.setCoords();
     this.canvas.requestRenderAll();

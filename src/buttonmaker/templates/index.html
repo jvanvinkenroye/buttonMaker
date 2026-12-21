@@ -35,7 +35,7 @@
           <button id="fit-image" type="button">Einpassen</button>
           <button id="rotate" type="button">90° drehen</button>
         </div>
-        <p class="hint">Ziehen zum Verschieben, Mausrad oder Ecken zum Zoomen.</p>
+        <p class="hint">Ziehen zum Verschieben, Mausrad, Ecken oder zwei Finger zum Zoomen und Drehen.</p>
       </section>
 
       <section>
@@ -52,6 +52,17 @@
           <input id="text-color" type="color" value="#111111" title="Textfarbe">
         </div>
         <label class="slider">Größe <input id="text-size" type="range" min="8" max="120" value="40"></label>
+        <div class="segmented" role="radiogroup" aria-label="Textform">
+          <label><input type="radio" name="text-shape" value="straight" checked><span>Gerade</span></label>
+          <label><input type="radio" name="text-shape" value="top"><span>Bogen oben</span></label>
+          <label><input type="radio" name="text-shape" value="bottom"><span>Bogen unten</span></label>
+        </div>
+        <div id="curve-controls" hidden>
+          <label class="slider">Radius <input id="curve-radius" type="range" min="40" max="115" value="100"></label>
+          <label class="slider">Position <input id="curve-offset" type="range" min="-180" max="180" value="0"></label>
+          <label class="slider">Abstand <input id="curve-spacing" type="range" min="-4" max="30" value="2"></label>
+          <p class="hint">Bogentext auf der Fläche ziehen, um ihn um die Mitte zu drehen.</p>
+        </div>
         <button id="add-text" type="button">Text hinzufügen</button>
       </section>
 

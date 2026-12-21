@@ -4,6 +4,11 @@ Schlanker Browser-Editor für runde Button-Motive: Bild hochladen, im Kreis zoom
 verschieben und drehen, Text und Hintergrundfarbe ergänzen, als druckfertiges PNG
 (300 dpi) herunterladen.
 
+- Text gerade oder als Bogen oben/unten um die Buttonmitte (Radius, Position, Abstand);
+  Bogentext lässt sich durch Ziehen um die Mitte drehen.
+- Läuft auch auf dem Handy: Layout untereinander, Arbeitsfläche skaliert mit,
+  zwei Finger zoomen und drehen das ausgewählte Objekt.
+
 ## Start
 
 ```bash

@@ -1,4 +1,5 @@
-import { ButtonEditor } from "./editor.js";
+import { CURVE_DEFAULTS } from "./curved-text.js";
+import { ButtonEditor, CANVAS_PX } from "./editor.js";
 import { EXPORT_DPI, exportPixelSize, exportPng, previewDataUrl } from "./export.js";
 
 const { FabricImage, IText } = window.fabric;
@@ -92,44 +93,104 @@ const textStyle = () => ({
   fontSize: Number($("text-size").value),
 });
 
+const selectedShape = () => document.querySelector('input[name="text-shape"]:checked').value;
+
+const curveSettings = () => ({
+  side: selectedShape(),
+  radiusPct: Number($("curve-radius").value),
+  offsetDeg: Number($("curve-offset").value),
+  spacing: Number($("curve-spacing").value),
+});
+
+function showCurveControls() {
+  $("curve-controls").hidden = selectedShape() === "straight";
+}
+
 $("add-text").addEventListener("click", () => {
-  const value = $("text-value").value.trim() || "Text";
-  editor.addText(value, textStyle());
+  const text = $("text-value").value.trim() || "Text";
+  if (selectedShape() === "straight") {
+    editor.addText(text, textStyle());
+  } else {
+    editor.addCurvedText({ ...CURVE_DEFAULTS, text, ...textStyle(), ...curveSettings() });
+  }
 });
 
 function activeText() {
   const obj = editor.canvas.getActiveObject();
-  return obj instanceof IText ? obj : null;
+  return obj instanceof IText || ButtonEditor.isCurved(obj) ? obj : null;
 }
 
 // Aenderungen an den Textfeldern wirken direkt auf den ausgewaehlten Text.
 function applyToActiveText(props) {
   const t = activeText();
   if (!t) return;
-  t.set(props);
+  if (ButtonEditor.isCurved(t)) {
+    editor.updateCurvedText(t, props);
+    return;
+  }
+  const { text, fontFamily, fill, fontSize } = props;
+  const straight = Object.fromEntries(
+    Object.entries({ text, fontFamily, fill, fontSize }).filter(([, v]) => v !== undefined),
+  );
+  if (!Object.keys(straight).length) return;
+  t.set(straight);
   t.setCoords();
   editor.canvas.requestRenderAll();
   editor.emitChange();
 }
 
 $("text-value").addEventListener("input", (e) => {
-  if (e.target.value) applyToActiveText({ text: e.target.value });
+  if (e.target.value.trim()) applyToActiveText({ text: e.target.value });
 });
 $("font").addEventListener("change", (e) => applyToActiveText({ fontFamily: e.target.value }));
 $("text-color").addEventListener("input", (e) => applyToActiveText({ fill: e.target.value }));
 $("text-size").addEventListener("input", (e) => applyToActiveText({ fontSize: Number(e.target.value) }));
+$("curve-radius").addEventListener("input", (e) => applyToActiveText({ radiusPct: Number(e.target.value) }));
+$("curve-offset").addEventListener("input", (e) => applyToActiveText({ offsetDeg: Number(e.target.value) }));
+$("curve-spacing").addEventListener("input", (e) => applyToActiveText({ spacing: Number(e.target.value) }));
+
+// Formwechsel wandelt den ausgewaehlten Text direkt um.
+for (const radio of document.querySelectorAll('input[name="text-shape"]')) {
+  radio.addEventListener("change", () => {
+    showCurveControls();
+    const t = activeText();
+    if (!t) return;
+    const shape = selectedShape();
+    if (shape === "straight") {
+      editor.convertText(t, null);
+    } else if (ButtonEditor.isCurved(t)) {
+      editor.updateCurvedText(t, { side: shape });
+    } else {
+      editor.convertText(t, curveSettings());
+    }
+  });
+}
 
 function syncTextControls() {
   const t = activeText();
   if (!t) return;
-  $("text-value").value = t.text;
-  $("font").value = t.fontFamily;
-  $("text-color").value = t.fill;
-  $("text-size").value = Math.round(t.fontSize);
+  const curved = t.curvedText;
+  const props = curved ?? t;
+  $("text-value").value = props.text;
+  $("font").value = props.fontFamily;
+  $("text-color").value = props.fill;
+  $("text-size").value = Math.round(props.fontSize);
+  const shape = curved ? curved.side : "straight";
+  document.querySelector(`input[name="text-shape"][value="${shape}"]`).checked = true;
+  if (curved) {
+    $("curve-radius").value = curved.radiusPct;
+    $("curve-offset").value = curved.offsetDeg;
+    $("curve-spacing").value = curved.spacing;
+  }
+  showCurveControls();
 }
 editor.canvas.on("selection:created", syncTextControls);
 editor.canvas.on("selection:updated", syncTextControls);
 editor.canvas.on("text:changed", syncTextControls);
+editor.onChange(() => {
+  const curved = activeText()?.curvedText;
+  if (curved) $("curve-offset").value = curved.offsetDeg;
+});
 
 // --- Hintergrund -----------------------------------------------------------
 
@@ -160,5 +221,17 @@ $("clear").addEventListener("click", () => {
 });
 $("download").addEventListener("click", () => exportPng(editor));
 
+// --- Responsives Canvas ---------------------------------------------------
+
+function fitCanvas() {
+  const wrap = document.querySelector(".canvas-wrap");
+  const available = $("stage").clientWidth - 32;
+  const px = Math.max(240, Math.min(CANVAS_PX, available));
+  wrap.style.width = wrap.style.height = `${px}px`;
+  editor.fitTo(px);
+}
+new ResizeObserver(fitCanvas).observe($("stage"));
+
 updateSizeInfo();
+fitCanvas();
 schedulePreview();

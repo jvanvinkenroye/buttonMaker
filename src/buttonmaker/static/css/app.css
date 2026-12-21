@@ -166,3 +166,41 @@ input[type="color"] { width: 2.6rem; height: 2.2rem; padding: 2px; }
   pointer-events: none;
 }
 .preview-label { font-weight: 600; margin: 0; }
+
+/* Textform-Umschalter */
+.segmented { display: flex; margin-top: 0.7rem; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.segmented label { flex: 1; }
+.segmented input { position: absolute; opacity: 0; pointer-events: none; }
+.segmented span { display: block; padding: 0.45rem 0.2rem; text-align: center; font-size: 0.85rem; cursor: pointer; }
+.segmented label + label span { border-left: 1px solid var(--line); }
+.segmented input:checked + span { background: var(--accent); color: #fff; }
+.segmented input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: -2px; }
+#curve-controls { margin-top: 0.3rem; }
+
+.canvas-wrap { touch-action: none; }
+
+/* Tablet: Vorschau unter die Arbeitsflaeche */
+@media (max-width: 1100px) {
+  .layout { grid-template-columns: 260px 1fr; }
+  .preview { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--line); }
+}
+
+/* Handy: alles untereinander, Arbeitsflaeche zuerst */
+@media (max-width: 720px) {
+  body { min-height: 100dvh; }
+  .topbar { flex-wrap: wrap; gap: 0.5rem; padding: 0.6rem 0.8rem; }
+  .brand { flex-basis: 100%; }
+  .size-select { flex: 1; }
+  .size-select select { flex: 1; }
+  .topbar button { padding: 0.55rem 0.7rem; }
+  .layout { display: flex; flex-direction: column; }
+  .stage { order: 1; padding: 1rem 0.5rem; }
+  .panel { order: 2; border-right: 0; border-top: 1px solid var(--line); overflow: visible; }
+  .preview { order: 3; }
+  .badge { width: 160px; height: 160px; }
+  /* Groessere Treffflaechen fuer Finger */
+  button, select { min-height: 44px; }
+  .segmented span { padding: 0.75rem 0.2rem; }
+  .slider input { height: 32px; }
+  .dropzone span { display: none; }
+}
