@@ -11,6 +11,20 @@ verschieben und drehen, Text und Hintergrundfarbe ergänzen, als druckfertiges P
 - Läuft auch auf dem Handy: Layout untereinander, Arbeitsfläche skaliert mit,
   zwei Finger zoomen und drehen das ausgewählte Objekt.
 
+## Anleitung
+
+Bebilderte Anleitung unter `/anleitung` (lokal <http://127.0.0.1:5000/anleitung>).
+Die Screenshots erzeugt [shot-scraper](https://shot-scraper.datasette.io/) aus
+`docs/tutorial/shots.yml`; nach Änderungen an der Oberfläche neu erzeugen:
+
+```bash
+uvx shot-scraper install                      # einmalig: Browser laden
+uvx shot-scraper multi docs/tutorial/shots.yml --retina
+```
+
+`shots.yml` startet dafür `docs/tutorial/serve.py` (App plus `helper.js`, das vor jedem
+Bild Beispielmotiv und Texte setzt) auf Port 5099.
+
 ## Start
 
 ```bash

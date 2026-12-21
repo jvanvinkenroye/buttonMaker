@@ -215,3 +215,6 @@ input[type="color"] { width: 2.6rem; height: 2.2rem; padding: 2px; }
   font-weight: 600;
   text-align: center;
 }
+
+.help-link { color: var(--muted); font-weight: 600; text-decoration: none; }
+.help-link:hover { color: var(--accent); }

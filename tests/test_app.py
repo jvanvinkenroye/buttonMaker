@@ -1,3 +1,5 @@
+import re
+
 import pytest
 from flask.testing import FlaskClient
 
@@ -38,3 +40,17 @@ def test_healthz(client: FlaskClient) -> None:
     resp = client.get("/healthz")
     assert resp.status_code == 200
     assert resp.get_json() == {"status": "ok"}
+
+
+def test_anleitung_links_existing_screenshots(client: FlaskClient) -> None:
+    resp = client.get("/anleitung")
+    assert resp.status_code == 200
+    html = resp.get_data(as_text=True)
+    images = re.findall(r'src="(/static/tutorial/[^"]+)"', html)
+    assert len(images) == 9
+    for src in images:
+        assert client.get(src).status_code == 200, src
+
+
+def test_editor_links_anleitung(client: FlaskClient) -> None:
+    assert b'href="/anleitung"' in client.get("/").data

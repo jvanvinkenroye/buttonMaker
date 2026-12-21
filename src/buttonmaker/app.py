@@ -11,6 +11,10 @@ def create_app() -> Flask:
     def index() -> ResponseReturnValue:
         return render_template("index.html", sizes=SIZES, default_size=DEFAULT_SIZE)
 
+    @app.get("/anleitung")
+    def anleitung() -> ResponseReturnValue:
+        return render_template("anleitung.html")
+
     @app.get("/api/sizes")
     def sizes() -> ResponseReturnValue:
         return jsonify({"default": DEFAULT_SIZE, "sizes": [s.to_dict() for s in SIZES]})
