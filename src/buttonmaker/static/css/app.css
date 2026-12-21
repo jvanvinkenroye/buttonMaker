@@ -204,3 +204,14 @@ input[type="color"] { width: 2.6rem; height: 2.2rem; padding: 2px; }
   .slider input { height: 32px; }
   .dropzone span { display: none; }
 }
+
+/* Hinweisband: Instanz ist nur zum Testen gedacht */
+.test-notice {
+  padding: 0.45rem 1rem;
+  background: #fff4d6;
+  border-bottom: 1px solid #f0d58a;
+  color: #6b4e00;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: center;
+}

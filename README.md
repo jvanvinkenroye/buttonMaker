@@ -1,5 +1,7 @@
 # Button-Designer
 
+> **Hinweis:** Nur für Test-Zwecke, kein Produktivbetrieb!
+
 Schlanker Browser-Editor für runde Button-Motive: Bild hochladen, im Kreis zoomen,
 verschieben und drehen, Text und Hintergrundfarbe ergänzen, als druckfertiges PNG
 (300 dpi) herunterladen.
