@@ -52,6 +52,8 @@ function serializeObject(obj) {
       fontFamily: obj.fontFamily,
       fill: obj.fill,
       fontSize: obj.fontSize,
+      outline: obj.outline ?? 0,
+      outlineColor: obj.outlineColor ?? "#ffffff",
       ...transform(obj),
     };
   }

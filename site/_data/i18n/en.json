@@ -69,5 +69,7 @@
   "sec_preview": "Preview",
   "preview_alt": "Preview of the finished button",
   "export_info": "Export: {px} x {px} px, {dpi} dpi",
-  "sheet_info": "A4 sheet: {n} buttons"
+  "sheet_info": "A4 sheet: {n} buttons",
+  "text_outline": "Outline",
+  "outline_color": "Outline colour"
 }

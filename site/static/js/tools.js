@@ -1,4 +1,4 @@
-import { CURVE_DEFAULTS } from "./curved-text.js";
+import { CURVE_DEFAULTS, outlineProps } from "./curved-text.js";
 import { imageIds, restore, serialize } from "./document.js";
 import { ButtonEditor, CANVAS_PX, NO_ADJUST } from "./editor.js";
 import {
@@ -186,6 +186,8 @@ const textStyle = () => ({
   fontFamily: $("font").value,
   fill: $("text-color").value,
   fontSize: Number($("text-size").value),
+  outline: Number($("text-outline").value),
+  outlineColor: $("outline-color").value,
 });
 
 const selectedShape = () => document.querySelector('input[name="text-shape"]:checked').value;
@@ -223,12 +225,16 @@ function applyToActiveText(props) {
     editor.updateCurvedText(t, props);
     return;
   }
-  const { text, fontFamily, fill, fontSize } = props;
+  const { text, fontFamily, fill, fontSize, outline, outlineColor } = props;
   const straight = Object.fromEntries(
-    Object.entries({ text, fontFamily, fill, fontSize }).filter(([, v]) => v !== undefined),
+    Object.entries({ text, fontFamily, fill, fontSize, outline, outlineColor }).filter(
+      ([, v]) => v !== undefined,
+    ),
   );
   if (!Object.keys(straight).length) return;
   t.set(straight);
+  // The outline width follows the font size.
+  t.set(outlineProps(t));
   t.setCoords();
   editor.canvas.requestRenderAll();
   editor.emitChange();
@@ -240,6 +246,12 @@ $("text-value").addEventListener("input", (e) => {
 $("font").addEventListener("change", (e) => applyToActiveText({ fontFamily: e.target.value }));
 $("text-color").addEventListener("input", (e) => applyToActiveText({ fill: e.target.value }));
 $("text-size").addEventListener("input", (e) => applyToActiveText({ fontSize: Number(e.target.value) }));
+$("text-outline").addEventListener("input", (e) => applyToActiveText({ outline: Number(e.target.value) }));
+$("outline-color").addEventListener("input", (e) => {
+  // Picking a colour while the outline is off switches it on.
+  if (!Number($("text-outline").value)) $("text-outline").value = 8;
+  applyToActiveText({ outlineColor: e.target.value, outline: Number($("text-outline").value) });
+});
 $("curve-radius").addEventListener("input", (e) => applyToActiveText({ radiusPct: Number(e.target.value) }));
 $("curve-offset").addEventListener("input", (e) => applyToActiveText({ offsetDeg: Number(e.target.value) }));
 $("curve-spacing").addEventListener("input", (e) => applyToActiveText({ spacing: Number(e.target.value) }));
@@ -270,6 +282,8 @@ function syncTextControls() {
   $("font").value = props.fontFamily;
   $("text-color").value = props.fill;
   $("text-size").value = Math.round(props.fontSize);
+  $("text-outline").value = props.outline ?? 0;
+  $("outline-color").value = props.outlineColor ?? "#ffffff";
   const shape = curved ? curved.side : "straight";
   document.querySelector(`input[name="text-shape"][value="${shape}"]`).checked = true;
   if (curved) {

@@ -6,7 +6,7 @@ const { Canvas, Circle, Control, FabricImage, IText, Line, Point, config, contro
 // image in one texture.
 config.configure({ textureSize: 4096 });
 
-import { buildCurvedText } from "./curved-text.js";
+import { buildCurvedText, outlineProps } from "./curved-text.js";
 
 // Fixed pixel size of the canvas; the real size in mm only comes in at export.
 export const CANVAS_PX = 520;
@@ -480,11 +480,14 @@ export class ButtonEditor {
   }
 
 
-  createText(text, { fontFamily, fill, fontSize }) {
+  createText(text, { fontFamily, fill, fontSize, outline = 0, outlineColor = "#ffffff" }) {
     return new IText(text, {
       fontFamily,
       fill,
       fontSize,
+      outline,
+      outlineColor,
+      ...outlineProps({ fontSize, outline, outlineColor }),
       textAlign: "center",
       originX: "center",
       originY: "center",
@@ -539,6 +542,8 @@ export class ButtonEditor {
         fontFamily: obj.fontFamily,
         fill: obj.fill,
         fontSize: obj.fontSize * obj.scaleY,
+        outline: obj.outline ?? 0,
+        outlineColor: obj.outlineColor ?? "#ffffff",
         ...curve,
       };
       const next = this.createCurvedText(spec);
