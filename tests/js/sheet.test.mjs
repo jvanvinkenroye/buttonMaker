@@ -8,6 +8,8 @@ import {
   SHEET_GAP_MM,
   SHEET_MARGIN_MM,
   buildPdf,
+  buildPdfDocument,
+  planSheets,
   sheetContent,
   sheetLayout,
 } from "../../src/buttonmaker/static/js/sheet.js";
@@ -94,4 +96,70 @@ test("PDF structure: header, xref offsets and trailer", async () => {
   // Brackets and backslashes in the title are escaped in the PDF string.
   assert.ok(text.includes("/Title (Test \\(A4\\) \\\\ sheet)"));
   assert.ok(text.includes("/MediaBox [0 0 595.28 841.89]"));
+});
+
+// Every xref entry must point at "n 0 obj"; shared by the PDF tests.
+function assertXref(text) {
+  const startxref = Number(text.match(/startxref\n(\d+)\n%%EOF/)[1]);
+  const table = text.slice(startxref).split("\n");
+  const size = Number(table[1].split(" ")[1]);
+  for (let n = 1; n < size; n++) {
+    const offset = Number(table[2 + n].slice(0, 10));
+    assert.ok(text.slice(offset).startsWith(`${n} 0 obj\n`), `xref entry for object ${n}`);
+  }
+  return size;
+}
+
+test("planning groups sizes onto their own pages", () => {
+  const pages = planSheets([
+    { paper_mm: 41.4, qty: 20, image: "Im1" },
+    { paper_mm: 61.1, qty: 5, image: "Im2" },
+    { paper_mm: 41.4, qty: 25, image: "Im3" },
+  ]);
+  // 45 x 32 mm need two pages of 30; 5 x 50 mm fit one page of 13.
+  assert.deepEqual(
+    pages.map((p) => [p.paper_mm, p.placements.length]),
+    [
+      [41.4, 30],
+      [41.4, 15],
+      [61.1, 5],
+    ],
+  );
+  // List order is kept: the first design fills the first slots.
+  const first = pages[0].placements.map((p) => p.image);
+  assert.deepEqual(first.slice(0, 20), Array(20).fill("Im1"));
+  assert.deepEqual(first.slice(20), Array(10).fill("Im3"));
+  // Placements reuse the slots of the single-size layout.
+  assert.deepEqual(
+    pages[2].placements.map(({ x, y }) => ({ x, y })),
+    sheetLayout(61.1).slice(0, 5),
+  );
+});
+
+test("planning skips empty quantities and returns nothing for an empty list", () => {
+  assert.deepEqual(planSheets([]), []);
+  assert.deepEqual(planSheets([{ paper_mm: 41.4, qty: 0, image: "Im1" }]), []);
+});
+
+test("multi-page PDF: pages, shared images, valid xref", async () => {
+  const image = (name) => ({ name, width: 1, height: 1, data: new Uint8Array([9, 9, 9]) });
+  const pages = planSheets([
+    { paper_mm: 41.4, qty: 31, image: "Im1" },
+    { paper_mm: 51.0, qty: 2, image: "Im2" },
+  ]);
+  const blob = buildPdfDocument({
+    images: [image("Im1"), image("Im2")],
+    pages: pages.map((p) => ({ content: sheetContent(p.placements, p.paper_mm) })),
+    title: "Mixed",
+  });
+  const text = new TextDecoder("latin1").decode(new Uint8Array(await blob.arrayBuffer()));
+
+  assert.equal(pages.length, 3);
+  assert.ok(text.includes("/Count 3"));
+  assert.equal(text.match(/\/Type \/Page /g).length, 3);
+  assert.equal(text.match(/\/Subtype \/Image/g).length, 2);
+  assert.equal(text.match(/\/Im1 Do/g).length, 31);
+  assert.equal(text.match(/\/Im2 Do/g).length, 2);
+  // 2 fixed + 2 images + 2 per page + info, plus the free entry 0.
+  assert.equal(assertXref(text), 2 + 2 + 2 * 3 + 1 + 1);
 });

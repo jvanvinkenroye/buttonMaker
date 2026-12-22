@@ -1,5 +1,5 @@
-// A4 sheet as PDF: as many copies of the design as fit on one page.
-// The PDF is written in the browser so images never leave the device.
+// A4 sheets as PDF: one or more designs, possibly in several sizes, on as many pages
+// as needed. The PDF is written in the browser so images never leave the device.
 
 export const A4_MM = { width: 210, height: 297 };
 // Margin most office printers cannot print on.
@@ -61,6 +61,33 @@ export function sheetLayout(
   return best.map((p) => ({ x: p.x + dx, y: p.y + dy }));
 }
 
+// --- Planning ---------------------------------------------------------------
+
+// entries: [{ paper_mm, qty, image }] in list order. Designs of one size share pages;
+// each size starts a new page, sizes in order of first appearance.
+// Returns [{ paper_mm, placements: [{ x, y, image }] }].
+export function planSheets(entries, options = {}) {
+  const bySize = new Map();
+  for (const e of entries) {
+    if (!(e.qty > 0)) continue;
+    if (!bySize.has(e.paper_mm)) bySize.set(e.paper_mm, []);
+    for (let i = 0; i < e.qty; i++) bySize.get(e.paper_mm).push(e.image);
+  }
+  const pages = [];
+  for (const [paperMm, images] of bySize) {
+    const slots = sheetLayout(paperMm, options);
+    if (!slots.length) continue;
+    for (let start = 0; start < images.length; start += slots.length) {
+      const chunk = images.slice(start, start + slots.length);
+      pages.push({
+        paper_mm: paperMm,
+        placements: chunk.map((image, i) => ({ ...slots[i], image })),
+      });
+    }
+  }
+  return pages;
+}
+
 // --- PDF ------------------------------------------------------------------
 
 function circlePath(cx, cy, r) {
@@ -75,6 +102,7 @@ function circlePath(cx, cy, r) {
   ].join("\n");
 }
 
+// points may carry `image` (the XObject name without slash); default "Im1".
 export function sheetContent(points, diameterMm, pageHeightMm = A4_MM.height) {
   const d = diameterMm * PT_PER_MM;
   const r = d / 2;
@@ -84,7 +112,7 @@ export function sheetContent(points, diameterMm, pageHeightMm = A4_MM.height) {
     const cy = (pageHeightMm - p.y) * PT_PER_MM; // PDF counts y from the bottom
     ops.push("q", circlePath(cx, cy, r), "W n");
     ops.push(`${d.toFixed(3)} 0 0 ${d.toFixed(3)} ${(cx - r).toFixed(3)} ${(cy - r).toFixed(3)} cm`);
-    ops.push("/Im1 Do", "Q");
+    ops.push(`/${p.image ?? "Im1"} Do`, "Q");
     // Hairline as cut edge, otherwise a white background shows no edge.
     ops.push("q 0.6 G 0.25 w", circlePath(cx, cy, r), "S Q");
   }
@@ -93,26 +121,47 @@ export function sheetContent(points, diameterMm, pageHeightMm = A4_MM.height) {
 
 const encoder = new TextEncoder();
 
+// Single design on one page (the original sheet export).
 export function buildPdf({ imageWidth, imageHeight, imageData, content, title }) {
+  return buildPdfDocument({
+    images: [{ name: "Im1", width: imageWidth, height: imageHeight, data: imageData }],
+    pages: [{ content }],
+    title,
+  });
+}
+
+// images: [{ name, width, height, data }] (Flate RGB), shared by all pages;
+// pages: [{ content }]. Object numbers: 1 catalog, 2 pages, then the images, then a
+// page object and its content stream per page, and the info dictionary last.
+export function buildPdfDocument({ images, pages, title }) {
   const pageW = (A4_MM.width * PT_PER_MM).toFixed(2);
   const pageH = (A4_MM.height * PT_PER_MM).toFixed(2);
-  const contentBytes = encoder.encode(content);
   const safeTitle = title.replace(/[\\()]/g, "\\$&").replace(/[^\x20-\x7e]/g, "?");
+
+  const firstImage = 3;
+  const firstPage = firstImage + images.length;
+  const pageRef = (i) => `${firstPage + 2 * i} 0 R`;
+  const xobjects = images.map((img, i) => `/${img.name} ${firstImage + i} 0 R`).join(" ");
 
   const objects = [
     "<< /Type /Catalog /Pages 2 0 R >>",
-    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] ` +
-      "/Resources << /XObject << /Im1 4 0 R >> >> /Contents 5 0 R >>",
-    {
+    `<< /Type /Pages /Kids [${pages.map((_, i) => pageRef(i)).join(" ")}] /Count ${pages.length} >>`,
+    ...images.map((img) => ({
       dict:
-        `<< /Type /XObject /Subtype /Image /Width ${imageWidth} /Height ${imageHeight} ` +
-        `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length ${imageData.length} >>`,
-      stream: imageData,
-    },
-    { dict: `<< /Length ${contentBytes.length} >>`, stream: contentBytes },
-    `<< /Title (${safeTitle}) /Producer (Button-Designer) >>`,
+        `<< /Type /XObject /Subtype /Image /Width ${img.width} /Height ${img.height} ` +
+        `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length ${img.data.length} >>`,
+      stream: img.data,
+    })),
   ];
+  pages.forEach((page, i) => {
+    const contentBytes = encoder.encode(page.content);
+    objects.push(
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] ` +
+        `/Resources << /XObject << ${xobjects} >> >> /Contents ${firstPage + 2 * i + 1} 0 R >>`,
+      { dict: `<< /Length ${contentBytes.length} >>`, stream: contentBytes },
+    );
+  });
+  objects.push(`<< /Title (${safeTitle}) /Producer (Button-Designer) >>`);
 
   const parts = [];
   let offset = 0;
@@ -150,7 +199,7 @@ export function buildPdf({ imageWidth, imageHeight, imageData, content, title })
 }
 
 // Put the design on white (corners outside the circle), drop the alpha channel and
-// zlib-compress it, as FlateDecode expects.
+// zlib-compress it, as FlateDecode expects. Takes a canvas or an ImageBitmap.
 export async function canvasToFlateRgb(canvasEl) {
   const w = canvasEl.width;
   const h = canvasEl.height;

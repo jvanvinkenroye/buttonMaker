@@ -270,3 +270,14 @@ button:disabled { opacity: 0.45; cursor: default; }
 
 /* Undo/redo as compact symbol buttons; the label is in aria-label and title. */
 .topbar button.icon { flex: 0 0 auto; font-size: 1.15rem; line-height: 1; padding-inline: 0.8rem; }
+
+/* A4 sheet list. */
+.sheet-add { align-items: center; }
+.sheet-add .qty { display: flex; align-items: center; gap: 0.4rem; color: var(--muted); font-size: 0.9rem; }
+.sheet-add input, .sheet-list input { width: 4.2em; padding: 0.35rem 0.4rem; font: inherit; }
+.sheet-list { list-style: none; margin: 0.6rem 0 0; padding: 0; display: grid; gap: 0.4rem; }
+.sheet-list li { display: grid; grid-template-columns: 2.6rem 1fr auto auto; align-items: center; gap: 0.5rem; font-size: 0.9rem; }
+.sheet-list img { width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 1px solid var(--line); }
+.sheet-list button { padding: 0.25rem 0.6rem; font-size: 1.1rem; line-height: 1; }
+#sheet-clear { width: 100%; margin-top: 0.5rem; }
+#sheet-clear[hidden] { display: none; }
