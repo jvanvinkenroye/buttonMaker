@@ -1,9 +1,16 @@
-// Bringt den Editor fuer jeden Tutorial-Screenshot in einen definierten Zustand.
-// Wird nur von serve.py ausgeliefert, nicht von der App selbst.
-// Jeder Schritt baut auf den vorherigen auf, weil shot-scraper pro Bild neu laedt.
+// Puts the editor into a defined state for each guide screenshot.
+// Served only by serve.py, never by the app itself.
+// Each step rebuilds the previous ones, because shot-scraper reloads for every image.
 
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Demo texts in the page language, so both guides show matching screenshots.
+const TEXTS = {
+  en: { title: "Summer party", arc: "MY FIRST BUTTON" },
+  de: { title: "Sommerfest", arc: "MEIN ERSTER BUTTON" },
+};
+const text = TEXTS[document.documentElement.lang] ?? TEXTS.en;
 
 function setValue(id, value, event = "input") {
   $(id).value = value;
@@ -16,7 +23,7 @@ function pickShape(shape) {
   radio.dispatchEvent(new Event("change"));
 }
 
-// Beispielmotiv direkt im Browser zeichnen, damit kein fremdes Bild noetig ist.
+// Draw the demo image in the browser, so no third-party image is needed.
 async function demoFile() {
   const c = document.createElement("canvas");
   c.width = 1600;
@@ -45,7 +52,7 @@ async function demoFile() {
     ctx.fill();
   }
   const blob = await new Promise((r) => c.toBlob(r, "image/png"));
-  return new File([blob], "sonnenuntergang.png", { type: "image/png" });
+  return new File([blob], "sunset.png", { type: "image/png" });
 }
 
 async function upload() {
@@ -78,21 +85,21 @@ const STEPS = {
   },
   text: async () => {
     await upload();
-    addText("straight", "Sommerfest", { size: 46 });
+    addText("straight", text.title, { size: 46 });
   },
   curved: async () => {
     await upload();
-    addText("straight", "Sommerfest", { size: 46 });
+    addText("straight", text.title, { size: 46 });
     addText("bottom", "2026", { size: 30 });
-    addText("top", "MEIN ERSTER BUTTON", { size: 30 });
+    addText("top", text.arc, { size: 30 });
   },
   background: async () => {
     await upload();
-    // Bild kleiner ziehen, damit die Hintergrundfarbe am Rand sichtbar wird.
+    // Shrink the image so the background colour shows at the edge.
     const img = window.buttonEditor.contentObjects()[0];
     window.buttonEditor.scaleAroundCenter(img, 0.62);
     setValue("bg-color", "#1b3b6f");
-    addText("top", "MEIN ERSTER BUTTON", { size: 30 });
+    addText("top", text.arc, { size: 30 });
     deselect();
   },
   size: async () => {
@@ -111,7 +118,7 @@ const STEPS = {
 export async function step(name) {
   while (!window.buttonEditor) await sleep(20);
   await STEPS[name]();
-  // Vorschau wird per requestAnimationFrame nachgezogen.
+  // The preview follows via requestAnimationFrame.
   await sleep(300);
   return name;
 }

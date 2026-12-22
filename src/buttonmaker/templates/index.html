@@ -1,54 +1,55 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="{{ lang }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Button-Designer</title>
+  <title>{{ _('brand') }}</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%23c8362d'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
 </head>
 <body>
   <div class="test-notice" role="note">
-    <strong>Nur für Test-Zwecke, kein Produktivbetrieb!</strong>
-    <span>Dein Bild bleibt auf deinem Gerät, wird nicht hochgeladen und nicht gespeichert – vor dem Schließen herunterladen.</span>
+    <strong>{{ _('notice_test') }}</strong>
+    <span>{{ _('notice_privacy') }}</span>
   </div>
   <header class="topbar">
-    <div class="brand">Button-Designer</div>
+    <div class="brand">{{ _('brand') }}</div>
     <label class="size-select">
-      <span>Größe</span>
+      <span>{{ _('size') }}</span>
       <select id="size">
         {% for s in sizes %}
-        <option value="{{ s.key }}" {% if s.key == default_size %}selected{% endif %}>{{ s.label }}</option>
+        <option value="{{ s.key }}" {% if s.key == default_size %}selected{% endif %}>{{ _('size_label', mm=s.key) }}</option>
         {% endfor %}
       </select>
     </label>
-    <a class="help-link" href="{{ url_for('anleitung') }}">Anleitung</a>
-    <button id="clear" class="ghost" type="button">Leinwand leeren</button>
-    <button id="download-pdf" type="button">A4-Bogen (PDF)</button>
-    <button id="download" class="primary" type="button">PNG herunterladen</button>
+    <a class="help-link" href="{{ url_for('guide') }}">{{ _('guide') }}</a>
+    {% include "_lang_switch.html" %}
+    <button id="clear" class="ghost" type="button">{{ _('clear') }}</button>
+    <button id="download-pdf" type="button">{{ _('download_pdf') }}</button>
+    <button id="download" class="primary" type="button">{{ _('download_png') }}</button>
   </header>
 
   <main class="layout">
     <aside class="panel">
       <section>
-        <h2>Bild</h2>
+        <h2>{{ _('sec_image') }}</h2>
         <label class="dropzone" id="dropzone">
           <input id="upload" type="file" accept="image/*" hidden>
-          <strong>Bild wählen</strong>
-          <span>oder hierher ziehen</span>
+          <strong>{{ _('choose_image') }}</strong>
+          <span>{{ _('or_drop') }}</span>
         </label>
         <div class="row wrap">
-          <button id="fit-image" type="button" title="Bild bedeckt die ganze Papiereinlage">Füllen</button>
-          <button id="contain-image" type="button" title="Ganzes Bild im Kreis Max. Motiv">Ganz zeigen</button>
-          <button id="rotate" type="button">90° drehen</button>
+          <button id="fit-image" type="button" title="{{ _('fill_title') }}">{{ _('fill') }}</button>
+          <button id="contain-image" type="button" title="{{ _('contain_title') }}">{{ _('contain') }}</button>
+          <button id="rotate" type="button">{{ _('rotate90') }}</button>
         </div>
-        <label class="slider">Größe <input id="image-scale" type="range" min="10" max="300" value="100" disabled> <output id="image-scale-value">100 %</output></label>
-        <p class="hint">Ziehen zum Verschieben. Größe über den Regler, das Mausrad, jeden Anfasser oder zwei Finger.</p>
+        <label class="slider">{{ _('image_size') }} <input id="image-scale" type="range" min="10" max="300" value="100" disabled> <output id="image-scale-value">100 %</output></label>
+        <p class="hint">{{ _('hint_image') }}</p>
       </section>
 
       <section>
-        <h2>Text</h2>
-        <textarea id="text-value" rows="2" placeholder="Dein Text"></textarea>
+        <h2>{{ _('sec_text') }}</h2>
+        <textarea id="text-value" rows="2" placeholder="{{ _('text_placeholder') }}"></textarea>
         <div class="row">
           <select id="font">
             <option value="Helvetica, Arial, sans-serif">Helvetica</option>
@@ -57,61 +58,62 @@
             <option value="Impact, 'Arial Black', sans-serif">Impact</option>
             <option value="'Comic Sans MS', 'Chalkboard SE', cursive">Comic</option>
           </select>
-          <input id="text-color" type="color" value="#111111" title="Textfarbe">
+          <input id="text-color" type="color" value="#111111" title="{{ _('text_color') }}">
         </div>
-        <label class="slider">Größe <input id="text-size" type="range" min="8" max="120" value="40"></label>
-        <div class="segmented" role="radiogroup" aria-label="Textform">
-          <label><input type="radio" name="text-shape" value="straight" checked><span>Gerade</span></label>
-          <label><input type="radio" name="text-shape" value="top"><span>Bogen oben</span></label>
-          <label><input type="radio" name="text-shape" value="bottom"><span>Bogen unten</span></label>
+        <label class="slider">{{ _('text_size') }} <input id="text-size" type="range" min="8" max="120" value="40"></label>
+        <div class="segmented" role="radiogroup" aria-label="{{ _('text_shape') }}">
+          <label><input type="radio" name="text-shape" value="straight" checked><span>{{ _('shape_straight') }}</span></label>
+          <label><input type="radio" name="text-shape" value="top"><span>{{ _('shape_top') }}</span></label>
+          <label><input type="radio" name="text-shape" value="bottom"><span>{{ _('shape_bottom') }}</span></label>
         </div>
         <div id="curve-controls" hidden>
-          <label class="slider">Radius <input id="curve-radius" type="range" min="40" max="115" value="100"></label>
-          <label class="slider">Position <input id="curve-offset" type="range" min="-180" max="180" value="0"></label>
-          <label class="slider">Abstand <input id="curve-spacing" type="range" min="-4" max="30" value="2"></label>
-          <p class="hint">Bogentext auf der Fläche ziehen, um ihn um die Mitte zu drehen.</p>
+          <label class="slider">{{ _('curve_radius') }} <input id="curve-radius" type="range" min="40" max="115" value="100"></label>
+          <label class="slider">{{ _('curve_position') }} <input id="curve-offset" type="range" min="-180" max="180" value="0"></label>
+          <label class="slider">{{ _('curve_spacing') }} <input id="curve-spacing" type="range" min="-4" max="30" value="2"></label>
+          <p class="hint">{{ _('hint_curved') }}</p>
         </div>
-        <button id="add-text" type="button">Text hinzufügen</button>
+        <button id="add-text" type="button">{{ _('add_text') }}</button>
       </section>
 
       <section>
-        <h2>Hintergrund</h2>
+        <h2>{{ _('sec_background') }}</h2>
         <div class="row">
-          <input id="bg-color" type="color" value="#ffffff" title="Hintergrundfarbe">
-          <button id="bg-clear" type="button">Transparent</button>
+          <input id="bg-color" type="color" value="#ffffff" title="{{ _('bg_color') }}">
+          <button id="bg-clear" type="button">{{ _('transparent') }}</button>
         </div>
       </section>
 
       <section>
-        <h2>Auswahl</h2>
+        <h2>{{ _('sec_selection') }}</h2>
         <div class="row">
-          <button id="forward" type="button">Nach vorne</button>
-          <button id="backward" type="button">Nach hinten</button>
+          <button id="forward" type="button">{{ _('forward') }}</button>
+          <button id="backward" type="button">{{ _('backward') }}</button>
         </div>
-        <button id="delete" class="danger" type="button">Löschen</button>
+        <button id="delete" class="danger" type="button">{{ _('delete') }}</button>
       </section>
     </aside>
 
     <section class="stage" id="stage">
       <div class="canvas-wrap"><canvas id="editor"></canvas></div>
-      <label class="guides-toggle"><input id="guides" type="checkbox" checked> Hilfslinien</label>
+      <label class="guides-toggle"><input id="guides" type="checkbox" checked> {{ _('guides') }}</label>
       <ul class="legend">
-        <li><i class="l-paper"></i>Papiereinlage <span data-mm="paper"></span></li>
-        <li><i class="l-outer"></i>Außenkante <span data-mm="outer"></span></li>
-        <li><i class="l-motif"></i>Max. Motiv <span data-mm="motif"></span></li>
-        <li><i class="l-safe"></i>Text/Sicherheit <span data-mm="safe"></span></li>
+        <li><i class="l-paper"></i>{{ _('legend_paper') }} <span data-mm="paper"></span></li>
+        <li><i class="l-outer"></i>{{ _('legend_outer') }} <span data-mm="outer"></span></li>
+        <li><i class="l-motif"></i>{{ _('legend_motif') }} <span data-mm="motif"></span></li>
+        <li><i class="l-safe"></i>{{ _('legend_safe') }} <span data-mm="safe"></span></li>
       </ul>
     </section>
 
     <aside class="preview">
-      <h2>Vorschau</h2>
-      <div class="badge"><img id="preview" alt="Vorschau des fertigen Buttons"></div>
+      <h2>{{ _('sec_preview') }}</h2>
+      <div class="badge"><img id="preview" alt="{{ _('preview_alt') }}"></div>
       <p id="preview-label" class="preview-label"></p>
       <p id="export-info" class="hint"></p>
       <p id="sheet-info" class="hint"></p>
     </aside>
   </main>
 
+  <script type="application/json" id="i18n">{{ client_strings | tojson }}</script>
   <script src="{{ url_for('static', filename='vendor/fabric.min.js') }}"></script>
   <script type="module" src="{{ url_for('static', filename='js/tools.js') }}"></script>
 </body>

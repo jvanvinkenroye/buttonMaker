@@ -16,7 +16,7 @@ export async function exportPng(editor) {
   download(withDpi, `button-${editor.size.key}mm-${EXPORT_DPI}dpi.png`);
 }
 
-// Gleiche Aufloesung wie das PNG, damit der Bogen genauso scharf druckt.
+// Same resolution as the PNG, so the sheet prints just as sharp.
 export async function exportSheetPdf(editor) {
   const size = editor.size;
   const points = sheetLayout(size.paper_mm);
@@ -28,13 +28,13 @@ export async function exportSheetPdf(editor) {
     imageHeight: image.height,
     imageData: image.data,
     content: sheetContent(points, size.paper_mm),
-    title: `Buttons ${size.label} A4`,
+    title: `Buttons ${size.key} mm A4`,
   });
   download(pdf, `buttons-${size.key}mm-a4-${points.length}x.pdf`);
 }
 
 export function previewDataUrl(editor, outputPx = 240) {
-  // Vorschau zeigt nur die sichtbare Front (Aussendurchmesser), der Rest wird umgeklappt.
+  // The preview shows only the visible front (outer diameter); the rest is folded over.
   const r = editor.radiusPx("outer");
   const center = CANVAS_PX / 2;
   const canvasEl = editor.render({
@@ -55,11 +55,11 @@ function download(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-// Browser schreiben keine Aufloesung ins PNG; ohne pHYs-Chunk nehmen Druckprogramme
-// meist 72 dpi an und der Button kaeme viel zu gross aus dem Drucker.
+// Browsers write no resolution into PNGs; without a pHYs chunk most print programs
+// assume 72 dpi and the button would come out far too large.
 async function setPngDpi(blob, dpi) {
   const bytes = new Uint8Array(await blob.arrayBuffer());
-  const ihdrEnd = 8 + 4 + 4 + 13 + 4; // Signatur + IHDR (Laenge, Typ, Daten, CRC)
+  const ihdrEnd = 8 + 4 + 4 + 13 + 4; // signature + IHDR (length, type, data, CRC)
   const pxPerMeter = Math.round(dpi / 0.0254);
 
   const chunk = new Uint8Array(4 + 4 + 9 + 4);
@@ -68,7 +68,7 @@ async function setPngDpi(blob, dpi) {
   chunk.set([0x70, 0x48, 0x59, 0x73], 4); // "pHYs"
   view.setUint32(8, pxPerMeter);
   view.setUint32(12, pxPerMeter);
-  chunk[16] = 1; // Einheit: Meter
+  chunk[16] = 1; // unit: metre
   view.setUint32(17, crc32(chunk.subarray(4, 17)));
 
   const out = new Uint8Array(bytes.length + chunk.length);

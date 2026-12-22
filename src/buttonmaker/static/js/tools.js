@@ -7,6 +7,7 @@ import {
   exportSheetPdf,
   previewDataUrl,
 } from "./export.js";
+import { formatNumber, t } from "./i18n.js";
 import { sheetLayout } from "./sheet.js";
 
 const { FabricImage, IText } = window.fabric;
@@ -17,9 +18,9 @@ const { sizes, default: defaultKey } = await (await fetch("/api/sizes")).json();
 const sizeByKey = Object.fromEntries(sizes.map((s) => [s.key, s]));
 
 const editor = new ButtonEditor($("editor"), sizeByKey[$("size").value] ?? sizeByKey[defaultKey]);
-window.buttonEditor = editor; // fuer Debugging und Browser-Tests
+window.buttonEditor = editor; // for debugging and browser tests
 
-// --- Vorschau & Infos ------------------------------------------------------
+// --- Preview and info ------------------------------------------------------
 
 let previewPending = false;
 function schedulePreview() {
@@ -34,12 +35,12 @@ function schedulePreview() {
 function updateSizeInfo() {
   const s = editor.size;
   for (const el of document.querySelectorAll("[data-mm]")) {
-    el.textContent = `${String(s[`${el.dataset.mm}_mm`]).replace(".", ",")} mm`;
+    el.textContent = `${formatNumber(s[`${el.dataset.mm}_mm`])} mm`;
   }
-  $("preview-label").textContent = s.label;
+  $("preview-label").textContent = t("size_label", { mm: s.key });
   const px = exportPixelSize(s);
-  $("export-info").textContent = `Export: ${px} x ${px} px, ${EXPORT_DPI} dpi`;
-  $("sheet-info").textContent = `A4-Bogen: ${sheetLayout(s.paper_mm).length} Buttons`;
+  $("export-info").textContent = t("export_info", { px, dpi: EXPORT_DPI });
+  $("sheet-info").textContent = t("sheet_info", { n: sheetLayout(s.paper_mm).length });
 }
 
 editor.onChange(schedulePreview);
@@ -47,18 +48,18 @@ editor.canvas.on("object:moving", schedulePreview);
 editor.canvas.on("object:scaling", schedulePreview);
 editor.canvas.on("object:rotating", schedulePreview);
 
-// --- Groesse ---------------------------------------------------------------
+// --- Size ------------------------------------------------------------------
 
 $("size").addEventListener("change", (e) => {
   editor.setSize(sizeByKey[e.target.value]);
   updateSizeInfo();
 });
 
-// --- Bild ------------------------------------------------------------------
+// --- Image -----------------------------------------------------------------
 
 async function loadFile(file) {
   if (!file || !file.type.startsWith("image/")) return;
-  // Blob-URL statt Server-Upload: das Bild verlaesst den Browser nie.
+  // Blob URL instead of an upload: the image never leaves the browser.
   const url = URL.createObjectURL(file);
   try {
     await editor.addImage(url);
@@ -86,14 +87,14 @@ for (const target of dropTargets) {
   });
 }
 
-// Ausgewaehltes Bild, sonst das oberste: so wirken die Knoepfe auch ohne Auswahl.
+// Selected image, otherwise the topmost one, so the buttons work without a selection.
 function targetImage() {
   const obj = editor.canvas.getActiveObject();
   if (obj instanceof FabricImage) return obj;
   return editor.contentObjects().findLast((o) => o instanceof FabricImage) ?? null;
 }
 
-// Regler zeigt die Groesse relativ zu "Fuellen" (100 %).
+// The slider shows the size relative to "Fill" (100 %).
 function syncImageScale() {
   const img = targetImage();
   const slider = $("image-scale");
@@ -145,7 +146,7 @@ function showCurveControls() {
 }
 
 $("add-text").addEventListener("click", () => {
-  const text = $("text-value").value.trim() || "Text";
+  const text = $("text-value").value.trim() || t("default_text");
   if (selectedShape() === "straight") {
     editor.addText(text, textStyle());
   } else {
@@ -158,7 +159,7 @@ function activeText() {
   return obj instanceof IText || ButtonEditor.isCurved(obj) ? obj : null;
 }
 
-// Aenderungen an den Textfeldern wirken direkt auf den ausgewaehlten Text.
+// Changes in the text controls apply directly to the selected text.
 function applyToActiveText(props) {
   const t = activeText();
   if (!t) return;
@@ -187,7 +188,7 @@ $("curve-radius").addEventListener("input", (e) => applyToActiveText({ radiusPct
 $("curve-offset").addEventListener("input", (e) => applyToActiveText({ offsetDeg: Number(e.target.value) }));
 $("curve-spacing").addEventListener("input", (e) => applyToActiveText({ spacing: Number(e.target.value) }));
 
-// Formwechsel wandelt den ausgewaehlten Text direkt um.
+// Switching the shape converts the selected text right away.
 for (const radio of document.querySelectorAll('input[name="text-shape"]')) {
   radio.addEventListener("change", () => {
     showCurveControls();
@@ -230,12 +231,12 @@ editor.onChange(() => {
   if (curved) $("curve-offset").value = curved.offsetDeg;
 });
 
-// --- Hintergrund -----------------------------------------------------------
+// --- Background ------------------------------------------------------------
 
 $("bg-color").addEventListener("input", (e) => editor.setBackground(e.target.value));
 $("bg-clear").addEventListener("click", () => editor.setBackground(""));
 
-// --- Auswahl ---------------------------------------------------------------
+// --- Selection -------------------------------------------------------------
 
 $("forward").addEventListener("click", () => editor.moveActive(1));
 $("backward").addEventListener("click", () => editor.moveActive(-1));
@@ -250,7 +251,7 @@ document.addEventListener("keydown", (e) => {
   editor.removeActive();
 });
 
-// --- Leinwand & Export -----------------------------------------------------
+// --- Canvas and export -----------------------------------------------------
 
 $("guides").addEventListener("change", (e) => editor.setGuidesVisible(e.target.checked));
 $("clear").addEventListener("click", () => {
@@ -268,7 +269,7 @@ $("download-pdf").addEventListener("click", async (e) => {
   }
 });
 
-// --- Responsives Canvas ---------------------------------------------------
+// --- Responsive canvas -----------------------------------------------------
 
 function fitCanvas() {
   const wrap = document.querySelector(".canvas-wrap");

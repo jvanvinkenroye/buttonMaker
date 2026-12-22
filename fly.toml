@@ -1,4 +1,4 @@
-# App-Name muss auf fly.io global eindeutig sein; ggf. anpassen.
+# The app name must be globally unique on fly.io; change it if needed.
 app = "buttonmaker"
 primary_region = "fra"
 
@@ -11,7 +11,7 @@ primary_region = "fra"
 [http_service]
   internal_port = 8080
   force_https = true
-  # Rein statische Seite ohne Zustand: Maschine darf bei Leerlauf schlafen.
+  # Stateless site: the machine may sleep when idle.
   auto_stop_machines = "stop"
   auto_start_machines = true
   min_machines_running = 0

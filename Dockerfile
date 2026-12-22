@@ -1,17 +1,17 @@
 # syntax=docker/dockerfile:1
 
-# --- Build: Abhaengigkeiten und Projekt in ein venv installieren -------------
+# --- Build: install dependencies and the project into a venv -----------------
 FROM ghcr.io/astral-sh/uv:0.14.0-python3.12-trixie-slim AS builder
 
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
     UV_NO_DEV=1 \
-    # Interpreterpfad muss im Runtime-Image identisch sein, daher System-Python nutzen.
+    # The interpreter path must match the runtime image, so use the system Python.
     UV_PYTHON_DOWNLOADS=0
 
 WORKDIR /app
 
-# Erst nur die Abhaengigkeiten, damit diese Schicht bei Code-Aenderungen gecacht bleibt.
+# Dependencies first, so this layer stays cached when only the code changes.
 RUN --mount=type=cache,target=/root/.cache/uv \
     --mount=type=bind,source=uv.lock,target=uv.lock \
     --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
@@ -22,7 +22,7 @@ COPY src ./src
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --locked --no-editable
 
-# --- Runtime: schlankes Image ohne uv, als unprivilegierter User -------------
+# --- Runtime: slim image without uv, as an unprivileged user -----------------
 FROM python:3.12.16-slim-trixie
 
 RUN groupadd --system --gid 999 app \
