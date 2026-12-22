@@ -1,0 +1,23 @@
+/* Bundled fonts (SIL Open Font License 1.1, see static/fonts/OFL-*.txt), latin subset,
+   regular weight. Self-hosted so buttons look the same on every device and the
+   Content-Security-Policy can stay at font-src 'self'. */
+@font-face {
+  font-family: "Inter";
+  src: url("../fonts/inter.woff2") format("woff2");
+  font-display: block;
+}
+@font-face {
+  font-family: "Source Serif 4";
+  src: url("../fonts/source-serif-4.woff2") format("woff2");
+  font-display: block;
+}
+@font-face {
+  font-family: "Bebas Neue";
+  src: url("../fonts/bebas-neue.woff2") format("woff2");
+  font-display: block;
+}
+@font-face {
+  font-family: "Pacifico";
+  src: url("../fonts/pacifico.woff2") format("woff2");
+  font-display: block;
+}

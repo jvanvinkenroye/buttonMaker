@@ -207,3 +207,21 @@ def test_version_changes_with_content(tmp_path: Path) -> None:
     assert static_version(tmp_path) == before
     (tmp_path / "a.js").write_text("two")
     assert static_version(tmp_path) != before
+
+
+# --- Fonts -------------------------------------------------------------------
+
+
+def test_every_bundled_font_has_a_file_and_license() -> None:
+    static = Path(create_app().static_folder or "")
+    css = (static / "css/fonts.css").read_text()
+    files = re.findall(r'url\("\.\./fonts/([^"]+)"\)', css)
+    assert len(files) == 4
+    for name in files:
+        assert (static / "fonts" / name).stat().st_size > 1000
+    licenses = list((static / "fonts").glob("OFL-*.txt"))
+    assert len(licenses) == len(files)
+    for license_file in licenses:
+        text = license_file.read_text()
+        assert "SIL Open Font License, Version 1.1" in text
+        assert "with Reserved Font Name" not in text

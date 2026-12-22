@@ -91,6 +91,9 @@ Key decisions:
 - **Document model instead of Fabric JSON:** `document.js` stores the design as small
   plain data (images by id, curved text by its spec). Undo/redo keeps 50 such
   snapshots; autosave writes the latest one plus each image blob once to IndexedDB.
+- **Self-hosted fonts:** Inter, Source Serif 4, Bebas Neue and Pacifico (SIL OFL 1.1,
+  latin subsets, ~90 KB together) are loaded before any text is created, because
+  Fabric measures glyphs once; licenses and sources are in `static/fonts/`.
 - **No build step:** plain ES modules and a vendored Fabric.js; translations come from
   the server as JSON instead of a client-side i18n framework.
 

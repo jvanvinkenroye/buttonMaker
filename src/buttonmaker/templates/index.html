@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ _('brand') }}</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%23c8362d'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{{ asset_url('css/fonts.css') }}">
   <link rel="stylesheet" href="{{ asset_url('css/app.css') }}">
 </head>
 <body>
@@ -62,11 +63,11 @@
         <textarea id="text-value" rows="2" placeholder="{{ _('text_placeholder') }}"></textarea>
         <div class="row">
           <select id="font">
+            <option value="Inter, Arial, sans-serif">Inter</option>
+            <option value="'Source Serif 4', Georgia, serif">Source Serif</option>
+            <option value="'Bebas Neue', Impact, sans-serif">Bebas Neue</option>
+            <option value="Pacifico, cursive">Pacifico</option>
             <option value="Helvetica, Arial, sans-serif">Helvetica</option>
-            <option value="Georgia, serif">Georgia</option>
-            <option value="'Courier New', monospace">Courier</option>
-            <option value="Impact, 'Arial Black', sans-serif">Impact</option>
-            <option value="'Comic Sans MS', 'Chalkboard SE', cursive">Comic</option>
           </select>
           <input id="text-color" type="color" value="#111111" title="{{ _('text_color') }}">
         </div>
