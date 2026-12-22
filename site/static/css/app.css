@@ -189,6 +189,19 @@ input[type="color"] { width: 2.6rem; height: 2.2rem; padding: 2px; }
 .segmented input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: -2px; }
 #curve-controls { margin-top: 0.3rem; }
 
+/* Fill and Show all share the row; rotate is a compact symbol button. */
+.image-actions { display: grid; grid-template-columns: 1fr 1fr auto; }
+.image-actions button { padding-inline: 0.4rem; white-space: nowrap; }
+.image-actions #rotate { font-size: 1.15rem; line-height: 1; padding-inline: 0.75rem; }
+
+/* Desktop: the page fits the window; panel and preview scroll on their own, so the
+   canvas stays in view however long the panel gets. */
+@media (min-width: 1101px) {
+  body { height: 100vh; height: 100dvh; min-height: 0; }
+  .layout { overflow: hidden; }
+  .panel, .stage, .preview { overflow-y: auto; }
+}
+
 .canvas-wrap { touch-action: none; }
 
 /* Tablet: preview below the canvas */
@@ -262,8 +275,9 @@ button:disabled { opacity: 0.45; cursor: default; }
 }
 
 /* Image adjustments (filters) of the selected or topmost image. */
-.adjust { border: 0; margin: 0.9rem 0 0; padding: 0; min-width: 0; }
-.adjust legend { padding: 0; font-size: 0.8rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.adjust-box { margin-top: 0.8rem; }
+.adjust-box summary { cursor: pointer; font-size: 0.8rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.adjust { border: 0; margin: 0; padding: 0; min-width: 0; }
 .adjust:disabled { opacity: 0.5; }
 .adjust .check { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem; font-size: 0.9rem; }
 .adjust button { width: 100%; margin-top: 0.6rem; }

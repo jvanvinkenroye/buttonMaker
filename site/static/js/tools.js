@@ -324,9 +324,23 @@ $("download-pdf").addEventListener("click", async (e) => {
 
 // --- Responsive canvas -----------------------------------------------------
 
+const desktop = window.matchMedia("(min-width: 1101px)");
+// Height of everything in the stage except the canvas: padding, gaps, toggle, legend.
+function belowCanvas() {
+  const stage = $("stage");
+  const style = getComputedStyle(stage);
+  let h = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+  const items = [...stage.children].filter((el) => !el.classList.contains("canvas-wrap"));
+  for (const el of items) h += el.offsetHeight + parseFloat(style.rowGap || 0);
+  return h;
+}
+
 function fitCanvas() {
   const wrap = document.querySelector(".canvas-wrap");
-  const available = $("stage").clientWidth - 32;
+  const stage = $("stage");
+  let available = stage.clientWidth - 32;
+  // On desktop the stage has the window's height: leave room for guides and legend.
+  if (desktop.matches) available = Math.min(available, stage.clientHeight - belowCanvas());
   const px = Math.max(240, Math.min(CANVAS_PX, available));
   wrap.style.width = wrap.style.height = `${px}px`;
   editor.fitTo(px);
