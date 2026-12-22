@@ -1,8 +1,18 @@
 {
   "private": true,
-  "description": "Only for the JavaScript unit tests; the app itself has no Node build.",
+  "description": "Browser editor for round pin-back button designs; static site built with Eleventy.",
   "type": "module",
   "scripts": {
-    "test": "node --test \"tests/js/*.test.mjs\""
+    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+    "build": "npm run clean && eleventy",
+    "serve": "npm run build && node scripts/serve.mjs",
+    "test": "npm run build && node --test \"tests/js/*.test.mjs\"",
+    "test:e2e": "npm run build && playwright test",
+    "shots": "npm run build && node docs/tutorial/shots.mjs && npm run build"
+  },
+  "devDependencies": {
+    "@11ty/eleventy": "^3.1.8",
+    "@playwright/test": "^1.66.1",
+    "pdf-lib": "^1.17.1"
   }
 }

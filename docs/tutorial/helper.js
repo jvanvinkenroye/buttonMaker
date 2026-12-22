@@ -1,6 +1,6 @@
 // Puts the editor into a defined state for each guide screenshot.
-// Served only by serve.py, never by the app itself.
-// Each step rebuilds the previous ones, because shot-scraper reloads for every image.
+// Loaded only by shots.mjs, never part of the site.
+// Each step rebuilds the previous ones, because every image starts from a fresh page.
 
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -115,8 +115,7 @@ const STEPS = {
   },
 };
 
-// shot-scraper keeps the browser storage between shots, so the editor may have
-// restored the previous shot's design: start every shot from a blank 32 mm button.
+// Start every shot from a blank 32 mm button, even if a design was restored.
 function reset() {
   $("restored").hidden = true;
   if ($("size").value !== "32") setValue("size", "32", "change");

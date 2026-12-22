@@ -1,0 +1,18 @@
+---
+permalink: "/"
+---
+{#- Entry page: picks the stored or the browser's language (lang-redirect.js). -#}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="{{ site.csp }}">
+  <meta name="referrer" content="no-referrer">
+  <title>Button Designer</title>
+  <script src="{{ asset_url('js/lang-redirect.js') }}"></script>
+</head>
+<body>
+  <p><a href="/en/">Button Designer (English)</a> · <a href="/de/">Button-Designer (Deutsch)</a></p>
+</body>
+</html>

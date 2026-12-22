@@ -1,0 +1,5 @@
+{#- Guide screenshot in the page language. -#}
+{%- macro shot(name, alt, caption=false) -%}
+<img src="{{ asset_url('tutorial/' + lang + '/' + name + '.png') }}" alt="{{ alt }}" loading="lazy">
+{%- if caption %}<figcaption>{{ caption }}</figcaption>{% endif %}
+{%- endmacro -%}

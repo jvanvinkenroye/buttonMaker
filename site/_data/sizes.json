@@ -1,0 +1,33 @@
+{
+  "default": "32",
+  "sizes": [
+    {
+      "key": "32",
+      "paper_mm": 41.4,
+      "outer_mm": 32.0,
+      "motif_mm": 30.0,
+      "safe_mm": 28.0
+    },
+    {
+      "key": "38",
+      "paper_mm": 51.0,
+      "outer_mm": 37.0,
+      "motif_mm": 35.0,
+      "safe_mm": 33.0
+    },
+    {
+      "key": "50",
+      "paper_mm": 61.1,
+      "outer_mm": 49.5,
+      "motif_mm": 46.0,
+      "safe_mm": 44.0
+    },
+    {
+      "key": "59",
+      "paper_mm": 69.8,
+      "outer_mm": 57.7,
+      "motif_mm": 55.0,
+      "safe_mm": 53.0
+    }
+  ]
+}
