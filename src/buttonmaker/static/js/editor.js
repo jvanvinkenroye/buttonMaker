@@ -103,7 +103,24 @@ export class ButtonEditor {
   }
 
   emitChange() {
+    if (this.silent) return;
     for (const fn of this.listeners) fn(this);
+  }
+
+  // Replaces all content at once (restore, undo) with a single change event.
+  replaceContent(objects, background) {
+    this.silent = true;
+    try {
+      this.canvas.discardActiveObject();
+      this.canvas.remove(...this.contentObjects());
+      this.canvas.backgroundColor = background;
+      this.buildGuides();
+      if (objects.length) this.canvas.insertAt(0, ...objects);
+      this.keepGuidesOnTop();
+    } finally {
+      this.silent = false;
+    }
+    this.emitChange();
   }
 
   // Guides are ordinary objects on top, but cannot be grabbed and are filtered out
@@ -322,10 +339,18 @@ export class ButtonEditor {
     this.emitChange();
   }
 
-  async addImage(url) {
+  async createImage(url, imageId) {
     const img = await FabricImage.fromURL(url);
+    img.imageId = imageId;
     useCenteredScaling(img);
+    return img;
+  }
+
+  async addImage(url, imageId) {
+    const img = await this.createImage(url, imageId);
+    this.silent = true;
     this.coverPaper(img);
+    this.silent = false;
     this.canvas.add(img);
     this.canvas.setActiveObject(img);
     return img;
@@ -369,8 +394,8 @@ export class ButtonEditor {
   }
 
 
-  addText(text, { fontFamily, fill, fontSize }) {
-    const obj = new IText(text, {
+  createText(text, { fontFamily, fill, fontSize }) {
+    return new IText(text, {
       fontFamily,
       fill,
       fontSize,
@@ -380,13 +405,21 @@ export class ButtonEditor {
       left: CENTER,
       top: CENTER,
     });
+  }
+
+  createCurvedText(spec) {
+    return buildCurvedText(spec, new Point(CENTER, CENTER), this.radiusPx("safe"));
+  }
+
+  addText(text, style) {
+    const obj = this.createText(text, style);
     this.canvas.add(obj);
     this.canvas.setActiveObject(obj);
     return obj;
   }
 
   addCurvedText(spec) {
-    const group = buildCurvedText(spec, new Point(CENTER, CENTER), this.radiusPx("safe"));
+    const group = this.createCurvedText(spec);
     if (!group) return null;
     this.canvas.add(group);
     this.canvas.setActiveObject(group);
@@ -405,8 +438,7 @@ export class ButtonEditor {
   }
 
   updateCurvedText(group, patch, emit = true, select = true) {
-    const spec = { ...group.curvedText, ...patch };
-    const next = buildCurvedText(spec, new Point(CENTER, CENTER), this.radiusPx("safe"));
+    const next = this.createCurvedText({ ...group.curvedText, ...patch });
     if (!next) return group;
     this.replaceObject(group, next, select);
     if (emit) this.emitChange();
@@ -423,21 +455,11 @@ export class ButtonEditor {
         fontSize: obj.fontSize * obj.scaleY,
         ...curve,
       };
-      const next = buildCurvedText(spec, new Point(CENTER, CENTER), this.radiusPx("safe"));
+      const next = this.createCurvedText(spec);
       return next ? this.replaceObject(obj, next) : obj;
     }
     if (!curve && ButtonEditor.isCurved(obj)) {
-      const { text, fontFamily, fill, fontSize } = obj.curvedText;
-      const next = new IText(text, {
-        fontFamily,
-        fill,
-        fontSize,
-        textAlign: "center",
-        originX: "center",
-        originY: "center",
-        left: CENTER,
-        top: CENTER,
-      });
+      const next = this.createText(obj.curvedText.text, obj.curvedText);
       return this.replaceObject(obj, next);
     }
     return obj;
@@ -480,9 +502,7 @@ export class ButtonEditor {
   }
 
   clear() {
-    this.canvas.discardActiveObject();
-    this.canvas.remove(...this.contentObjects());
-    this.setBackground("#ffffff");
+    this.replaceContent([], "#ffffff");
   }
 
   // Renders without guides and selection frame; optionally only a crop.

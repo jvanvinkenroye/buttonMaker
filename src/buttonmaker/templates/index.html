@@ -12,6 +12,7 @@
     <strong>{{ _('notice_test') }}</strong>
     <span>{{ _('notice_privacy') }}</span>
   </div>
+  <div id="restored" class="restored-notice" role="status" hidden></div>
   <header class="topbar">
     <div class="brand">{{ _('brand') }}</div>
     <label class="size-select">
@@ -24,6 +25,8 @@
     </label>
     <a class="help-link" href="{{ url_for('guide') }}">{{ _('guide') }}</a>
     {% include "_lang_switch.html" %}
+    <button id="undo" class="ghost" type="button" title="{{ _('undo_title') }}" disabled>{{ _('undo') }}</button>
+    <button id="redo" class="ghost" type="button" title="{{ _('redo_title') }}" disabled>{{ _('redo') }}</button>
     <button id="clear" class="ghost" type="button">{{ _('clear') }}</button>
     <button id="download-pdf" type="button">{{ _('download_pdf') }}</button>
     <button id="download" class="primary" type="button">{{ _('download_png') }}</button>

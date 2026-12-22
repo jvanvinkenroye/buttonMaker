@@ -225,3 +225,15 @@ input[type="color"] { width: 2.6rem; height: 2.2rem; padding: 2px; }
 .lang-switch a:hover { color: var(--accent); }
 .lang-switch a[aria-current] { color: var(--ink); background: var(--line); }
 .help-link:hover { color: var(--accent); }
+
+/* Shown for a few seconds after a design was restored from browser storage. */
+.restored-notice {
+  padding: 0.35rem 1rem;
+  background: #e6f1fb;
+  border-bottom: 1px solid #b9d5f0;
+  color: #1f4f7a;
+  font-size: 0.85rem;
+  text-align: center;
+}
+.restored-notice[hidden] { display: none; }
+button:disabled { opacity: 0.45; cursor: default; }
