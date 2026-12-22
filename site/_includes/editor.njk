@@ -76,6 +76,11 @@
           <input id="text-color" type="color" value="#111111" title="{{ _('text_color') }}">
         </div>
         <label class="slider">{{ _('text_size') }} <input id="text-size" type="range" min="8" max="120" value="40"></label>
+        <div class="slider">
+          <label for="text-outline">{{ _('text_outline') }}</label>
+          <input id="text-outline" type="range" min="0" max="25" value="0">
+          <input id="outline-color" type="color" value="#ffffff" title="{{ _('outline_color') }}" aria-label="{{ _('outline_color') }}">
+        </div>
         <div class="segmented" role="radiogroup" aria-label="{{ _('text_shape') }}">
           <label><input type="radio" name="text-shape" value="straight" checked><span>{{ _('shape_straight') }}</span></label>
           <label><input type="radio" name="text-shape" value="top"><span>{{ _('shape_top') }}</span></label>

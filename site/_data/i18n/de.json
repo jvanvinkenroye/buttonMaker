@@ -69,5 +69,7 @@
   "sec_preview": "Vorschau",
   "preview_alt": "Vorschau des fertigen Buttons",
   "export_info": "Export: {px} x {px} px, {dpi} dpi",
-  "sheet_info": "A4-Bogen: {n} Buttons"
+  "sheet_info": "A4-Bogen: {n} Buttons",
+  "text_outline": "Rand",
+  "outline_color": "Randfarbe"
 }

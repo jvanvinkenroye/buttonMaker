@@ -3,6 +3,18 @@
 // so every character becomes its own text object inside a group.
 const { FabricText, Group } = window.fabric;
 
+// Outline around text: width in percent of the font size. The stroke is painted
+// before the fill, so only its outer half shows and the glyphs keep their weight.
+export function outlineProps({ fontSize, outline = 0, outlineColor = "#ffffff" }) {
+  if (!outline) return { stroke: null, strokeWidth: 0 };
+  return {
+    stroke: outlineColor,
+    strokeWidth: (fontSize * outline) / 50,
+    paintFirst: "stroke",
+    strokeLineJoin: "round",
+  };
+}
+
 export const CURVE_DEFAULTS = {
   side: "top", // "top": arc at the top, reads clockwise; "bottom": arc at the bottom
   radiusPct: 100, // percent of the safe zone radius
@@ -10,7 +22,8 @@ export const CURVE_DEFAULTS = {
   spacing: 2, // extra letter spacing in px
 };
 
-// spec: { text, fontFamily, fill, fontSize, side, radiusPct, offsetDeg, spacing }
+// spec: { text, fontFamily, fill, fontSize, outline, outlineColor, side, radiusPct,
+//         offsetDeg, spacing }
 // center: circle centre in canvas coordinates, safeRadius: radius in px
 export function buildCurvedText(spec, center, safeRadius) {
   const chars = [...spec.text].map(
@@ -19,6 +32,7 @@ export function buildCurvedText(spec, center, safeRadius) {
         fontFamily: spec.fontFamily,
         fontSize: spec.fontSize,
         fill: spec.fill,
+        ...outlineProps(spec),
         originX: "center",
         originY: "center",
       }),
