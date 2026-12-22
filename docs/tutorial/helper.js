@@ -115,8 +115,17 @@ const STEPS = {
   },
 };
 
+// shot-scraper keeps the browser storage between shots, so the editor may have
+// restored the previous shot's design: start every shot from a blank 32 mm button.
+function reset() {
+  $("restored").hidden = true;
+  if ($("size").value !== "32") setValue("size", "32", "change");
+  window.buttonEditor.clear();
+}
+
 export async function step(name) {
-  while (!window.buttonEditor) await sleep(20);
+  while (!document.documentElement.dataset.ready) await sleep(20);
+  reset();
   await STEPS[name]();
   // The preview follows via requestAnimationFrame.
   await sleep(300);

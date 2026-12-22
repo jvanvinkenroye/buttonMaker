@@ -25,8 +25,8 @@
     </label>
     <a class="help-link" href="{{ url_for('guide') }}">{{ _('guide') }}</a>
     {% include "_lang_switch.html" %}
-    <button id="undo" class="ghost" type="button" title="{{ _('undo_title') }}" disabled>{{ _('undo') }}</button>
-    <button id="redo" class="ghost" type="button" title="{{ _('redo_title') }}" disabled>{{ _('redo') }}</button>
+    <button id="undo" class="ghost icon" type="button" title="{{ _('undo_title') }}" aria-label="{{ _('undo') }}" disabled><span aria-hidden="true">&#x21B6;</span></button>
+    <button id="redo" class="ghost icon" type="button" title="{{ _('redo_title') }}" aria-label="{{ _('redo') }}" disabled><span aria-hidden="true">&#x21B7;</span></button>
     <button id="clear" class="ghost" type="button">{{ _('clear') }}</button>
     <button id="download-pdf" type="button">{{ _('download_pdf') }}</button>
     <button id="download" class="primary" type="button">{{ _('download_png') }}</button>
@@ -48,6 +48,13 @@
         </div>
         <label class="slider">{{ _('image_size') }} <input id="image-scale" type="range" min="10" max="300" value="100" disabled> <output id="image-scale-value">100 %</output></label>
         <p class="hint">{{ _('hint_image') }}</p>
+        <fieldset id="adjust" class="adjust" disabled>
+          <legend>{{ _('adjust') }}</legend>
+          <label class="check"><input id="grayscale" type="checkbox"> {{ _('grayscale') }}</label>
+          <label class="slider">{{ _('brightness') }} <input id="brightness" type="range" min="-100" max="100" value="0"> <output id="brightness-value">0</output></label>
+          <label class="slider">{{ _('contrast') }} <input id="contrast" type="range" min="-100" max="100" value="0"> <output id="contrast-value">0</output></label>
+          <button id="reset-adjust" type="button">{{ _('reset_adjust') }}</button>
+        </fieldset>
       </section>
 
       <section>

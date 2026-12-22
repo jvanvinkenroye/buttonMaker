@@ -1,6 +1,6 @@
 import { CURVE_DEFAULTS } from "./curved-text.js";
 import { imageIds, restore, serialize } from "./document.js";
-import { ButtonEditor, CANVAS_PX } from "./editor.js";
+import { ButtonEditor, CANVAS_PX, NO_ADJUST } from "./editor.js";
 import {
   EXPORT_DPI,
   exportPixelSize,
@@ -137,6 +137,33 @@ editor.canvas.on("object:scaling", syncImageScale);
 editor.canvas.on("selection:created", syncImageScale);
 editor.canvas.on("selection:updated", syncImageScale);
 $("rotate").addEventListener("click", () => editor.rotateActive(90));
+
+function syncAdjust() {
+  const img = targetImage();
+  $("adjust").disabled = !img;
+  const adjust = img ? ButtonEditor.adjustOf(img) : NO_ADJUST;
+  $("grayscale").checked = adjust.grayscale;
+  for (const key of ["brightness", "contrast"]) {
+    $(key).value = String(adjust[key]);
+    $(`${key}-value`).textContent = String(adjust[key]);
+  }
+}
+
+function adjustImage(patch) {
+  const img = targetImage();
+  if (img) editor.setImageAdjust(img, patch);
+}
+$("grayscale").addEventListener("change", (e) => adjustImage({ grayscale: e.target.checked }));
+for (const key of ["brightness", "contrast"]) {
+  $(key).addEventListener("input", (e) => {
+    $(`${key}-value`).textContent = e.target.value;
+    adjustImage({ [key]: Number(e.target.value) });
+  });
+}
+$("reset-adjust").addEventListener("click", () => adjustImage({ ...NO_ADJUST }));
+editor.onChange(syncAdjust);
+editor.canvas.on("selection:created", syncAdjust);
+editor.canvas.on("selection:updated", syncAdjust);
 
 // --- Text ------------------------------------------------------------------
 
