@@ -137,3 +137,32 @@ def test_pages_explain_images_stay_local(
 ) -> None:
     assert editor_text in client.get(f"/?lang={lang}").get_data(as_text=True)
     assert guide_text in client.get(f"/guide?lang={lang}").get_data(as_text=True)
+
+
+# --- Security headers --------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "path", ["/", "/guide", "/api/sizes", "/healthz", "/static/js/tools.js"]
+)
+def test_security_headers_on_every_response(client: FlaskClient, path: str) -> None:
+    headers = client.get(path).headers
+    csp = headers["Content-Security-Policy"]
+    assert "default-src 'self'" in csp
+    assert "script-src 'self'" in csp
+    assert "'unsafe-inline'" not in csp
+    assert "frame-ancestors 'none'" in csp
+    assert headers["X-Content-Type-Options"] == "nosniff"
+    assert headers["Referrer-Policy"] == "no-referrer"
+    assert "camera=()" in headers["Permissions-Policy"]
+
+
+def test_hsts_only_over_https(client: FlaskClient) -> None:
+    assert "Strict-Transport-Security" not in client.get("/").headers
+    forwarded = client.get("/", headers={"X-Forwarded-Proto": "https"})
+    assert forwarded.headers["Strict-Transport-Security"].startswith("max-age=")
+
+
+def test_language_cookie_is_secure_behind_https_proxy(client: FlaskClient) -> None:
+    resp = client.get("/?lang=de", headers={"X-Forwarded-Proto": "https"})
+    assert "Secure" in resp.headers["Set-Cookie"]
