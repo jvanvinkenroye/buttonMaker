@@ -19,7 +19,19 @@ const { FabricImage, IText } = window.fabric;
 
 const $ = (id) => document.getElementById(id);
 
-const { sizes, default: defaultKey } = await (await fetch("/api/sizes")).json();
+// Fabric measures glyphs when it creates text; with a font still loading, widths and
+// curved-text spacing would be computed with the fallback font.
+async function loadFonts() {
+  const families = [...$("font").options].map((o) => o.value);
+  await Promise.all(
+    families.map((f) => document.fonts.load(`40px ${f}`).catch(() => [])),
+  );
+}
+
+const [{ sizes, default: defaultKey }] = await Promise.all([
+  fetch("/api/sizes").then((r) => r.json()),
+  loadFonts(),
+]);
 const sizeByKey = Object.fromEntries(sizes.map((s) => [s.key, s]));
 
 const editor = new ButtonEditor($("editor"), sizeByKey[$("size").value] ?? sizeByKey[defaultKey]);
