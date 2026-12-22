@@ -5,13 +5,13 @@ import {
   EXPORT_DPI,
   exportPixelSize,
   exportPng,
-  exportSheetPdf,
   previewDataUrl,
 } from "./export.js";
 import { History } from "./history.js";
 import { formatNumber, t } from "./i18n.js";
 import { ImageStore, prepareImage } from "./images.js";
 import { sheetLayout } from "./sheet.js";
+import { SheetPanel } from "./sheet-panel.js";
 import { DesignStorage } from "./storage.js";
 import { printWarnings } from "./warnings.js";
 
@@ -36,6 +36,8 @@ const sizeByKey = Object.fromEntries(sizes.map((s) => [s.key, s]));
 
 const editor = new ButtonEditor($("editor"), sizeByKey[$("size").value] ?? sizeByKey[defaultKey]);
 window.buttonEditor = editor; // for debugging and browser tests
+// Set up once browser storage is open (below); size info falls back until then.
+let sheetPanel = null;
 
 // --- Preview and info ------------------------------------------------------
 
@@ -68,7 +70,9 @@ function updateSizeInfo() {
   $("preview-label").textContent = t("size_label", { mm: s.key });
   const px = exportPixelSize(s);
   $("export-info").textContent = t("export_info", { px, dpi: EXPORT_DPI });
-  $("sheet-info").textContent = t("sheet_info", { n: sheetLayout(s.paper_mm).length });
+  $("sheet-info").textContent =
+    sheetPanel?.info() ?? t("sheet_info", { n: sheetLayout(s.paper_mm).length });
+  sheetPanel?.syncDefaultQty();
 }
 
 editor.onChange(schedulePreview);
@@ -313,7 +317,7 @@ $("download-pdf").addEventListener("click", async (e) => {
   const button = e.currentTarget;
   button.disabled = true;
   try {
-    await exportSheetPdf(editor);
+    await sheetPanel.exportPdf();
   } finally {
     button.disabled = false;
   }
@@ -435,6 +439,8 @@ async function restoreSaved() {
   setTimeout(() => (notice.hidden = true), 6000);
 }
 
+sheetPanel = new SheetPanel(editor, storage, sizeByKey);
+await sheetPanel.load();
 await restoreSaved();
 history.push(JSON.stringify(serialize(editor)));
 syncDocumentControls();

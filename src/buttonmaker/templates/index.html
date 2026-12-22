@@ -102,6 +102,17 @@
         </div>
         <button id="delete" class="danger" type="button">{{ _('delete') }}</button>
       </section>
+
+      <section>
+        <h2>{{ _('sec_sheet') }}</h2>
+        <div class="row sheet-add">
+          <label class="qty">{{ _('sheet_qty') }} <input id="sheet-qty" type="number" min="1" max="999" value="30"></label>
+          <button id="sheet-add" type="button">{{ _('sheet_add') }}</button>
+        </div>
+        <ul id="sheet-list" class="sheet-list"></ul>
+        <button id="sheet-clear" class="ghost" type="button" hidden>{{ _('sheet_clear') }}</button>
+        <p class="hint">{{ _('hint_sheet') }}</p>
+      </section>
     </aside>
 
     <section class="stage" id="stage">

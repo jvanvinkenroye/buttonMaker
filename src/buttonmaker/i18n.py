@@ -21,6 +21,17 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "guide_title": "Guide",
         "to_editor": "Open editor",
         "clear": "Clear canvas",
+        "sec_sheet": "A4 sheet",
+        "sheet_qty": "Quantity",
+        "sheet_add": "Add design",
+        "sheet_clear": "Empty list",
+        "sheet_remove": "Remove",
+        "sheet_summary": "A4 sheets: {n} buttons on {pages} pages",
+        "hint_sheet": (
+            "Collect designs in any size; A4 sheet (PDF) then prints the whole list,"
+            " each size on its own pages. With an empty list it fills one page with"
+            " the current design."
+        ),
         "warn_low_dpi": (
             "Low image resolution ({dpi} dpi): the print may look blurry."
             " Aim for at least {min} dpi, i.e. enlarge the image less."
@@ -99,6 +110,17 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "guide_title": "Anleitung",
         "to_editor": "Zum Editor",
         "clear": "Leinwand leeren",
+        "sec_sheet": "A4-Bogen",
+        "sheet_qty": "Anzahl",
+        "sheet_add": "Motiv hinzufügen",
+        "sheet_clear": "Liste leeren",
+        "sheet_remove": "Entfernen",
+        "sheet_summary": "A4-Bögen: {n} Buttons auf {pages} Seiten",
+        "hint_sheet": (
+            "Sammle Motive in beliebigen Größen; A4-Bogen (PDF) druckt dann die ganze"
+            " Liste, jede Größe auf eigenen Seiten. Ist die Liste leer, füllt er eine"
+            " Seite mit dem aktuellen Motiv."
+        ),
         "warn_low_dpi": (
             "Geringe Bildauflösung ({dpi} dpi): Der Druck kann unscharf werden."
             " Mindestens {min} dpi anstreben, also das Bild weniger vergrößern."
@@ -175,6 +197,9 @@ CLIENT_KEYS: tuple[str, ...] = (
     "restored",
     "warn_low_dpi",
     "warn_text_outside",
+    "sheet_qty",
+    "sheet_remove",
+    "sheet_summary",
 )
 
 

@@ -1,5 +1,12 @@
 import { CANVAS_PX } from "./editor.js";
-import { buildPdf, canvasToFlateRgb, sheetContent, sheetLayout } from "./sheet.js";
+import {
+  buildPdf,
+  buildPdfDocument,
+  canvasToFlateRgb,
+  planSheets,
+  sheetContent,
+  sheetLayout,
+} from "./sheet.js";
 
 export const EXPORT_DPI = 300;
 const MM_PER_INCH = 25.4;
@@ -8,10 +15,15 @@ export function exportPixelSize(size) {
   return Math.round((size.paper_mm / MM_PER_INCH) * EXPORT_DPI);
 }
 
-export async function exportPng(editor) {
+// The design at print resolution (300 dpi), as a PNG without resolution chunk.
+export function renderPrintPng(editor) {
   const targetPx = exportPixelSize(editor.size);
   const canvasEl = editor.render({ multiplier: targetPx / CANVAS_PX });
-  const blob = await new Promise((resolve) => canvasEl.toBlob(resolve, "image/png"));
+  return new Promise((resolve) => canvasEl.toBlob(resolve, "image/png"));
+}
+
+export async function exportPng(editor) {
+  const blob = await renderPrintPng(editor);
   const withDpi = await setPngDpi(blob, EXPORT_DPI);
   download(withDpi, `button-${editor.size.key}mm-${EXPORT_DPI}dpi.png`);
 }
@@ -31,6 +43,30 @@ export async function exportSheetPdf(editor) {
     title: `Buttons ${size.key} mm A4`,
   });
   download(pdf, `buttons-${size.key}mm-a4-${points.length}x.pdf`);
+}
+
+// entries: [{ size, qty, png }] with size from /api/sizes. Each design becomes one
+// image XObject, placed as often as its quantity says.
+export async function exportSheetList(entries) {
+  const images = [];
+  const planned = [];
+  for (const [i, entry] of entries.entries()) {
+    const name = `Im${i + 1}`;
+    const bitmap = await createImageBitmap(entry.png);
+    const flat = await canvasToFlateRgb(bitmap);
+    bitmap.close();
+    images.push({ name, width: flat.width, height: flat.height, data: flat.data });
+    planned.push({ paper_mm: entry.size.paper_mm, qty: entry.qty, image: name });
+  }
+  const pages = planSheets(planned);
+  const total = pages.reduce((n, p) => n + p.placements.length, 0);
+  const pdf = buildPdfDocument({
+    images,
+    pages: pages.map((p) => ({ content: sheetContent(p.placements, p.paper_mm) })),
+    title: `Buttons A4 ${total}x`,
+  });
+  download(pdf, `buttons-a4-${total}x-${pages.length}p.pdf`);
+  return { total, pages: pages.length };
 }
 
 export function previewDataUrl(editor, outputPx = 240) {

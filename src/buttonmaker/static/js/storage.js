@@ -1,7 +1,8 @@
 // Keeps the last design in this browser (IndexedDB). Nothing is sent to the server.
 
 const DB_NAME = "buttonmaker";
-const DB_VERSION = 1;
+// Version 2 added the "sheet" store for the A4 sheet list.
+const DB_VERSION = 2;
 const DOC_KEY = "current";
 
 function request(req) {
@@ -25,8 +26,10 @@ export class DesignStorage {
     try {
       const open = indexedDB.open(DB_NAME, DB_VERSION);
       open.onupgradeneeded = () => {
-        open.result.createObjectStore("docs");
-        open.result.createObjectStore("images");
+        const db = open.result;
+        for (const name of ["docs", "images", "sheet"]) {
+          if (!db.objectStoreNames.contains(name)) db.createObjectStore(name);
+        }
       };
       return new DesignStorage(await request(open));
     } catch {
@@ -48,6 +51,18 @@ export class DesignStorage {
     const keys = await request(store.getAllKeys());
     const blobs = await request(store.getAll());
     return { snapshot, images: new Map(keys.map((k, i) => [k, blobs[i]])) };
+  }
+
+  // Sheet list: [{ id, size, qty, png: Blob, thumb: data URL }].
+  async loadSheet() {
+    const tx = this.db.transaction("sheet");
+    return (await request(tx.objectStore("sheet").get("entries"))) ?? [];
+  }
+
+  async saveSheet(entries) {
+    const tx = this.db.transaction("sheet", "readwrite");
+    tx.objectStore("sheet").put(entries, "entries");
+    await done(tx);
   }
 
   // Saves the snapshot and exactly the images it references.

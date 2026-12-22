@@ -23,7 +23,8 @@ bleed for the folded edge. The Button Designer does exactly that and nothing mor
 - upload an image, move, zoom and rotate it inside the circle
 - straight text or text on an arc at the top/bottom, plus a background colour
 - guides for paper insert, outer edge, maximum motif and safe zone
-- download as a print-ready PNG (300 dpi) or as a space-optimised A4 sheet (PDF)
+- download as a print-ready PNG (300 dpi) or as a space-optimised A4 sheet (PDF);
+  a sheet list collects several designs and sizes into one multi-page PDF
 - works with a mouse and on phones (two fingers zoom and rotate)
 - English and German UI (`?lang=en|de`, otherwise the browser language)
 
@@ -70,7 +71,8 @@ Browser                                         Flask (gunicorn)
 | `curved-text.js` | curved text: each character is its own text object in a group, placed on the circle around the button centre |
 | `tools.js` | controls, upload and drag and drop, live preview, responsive scaling |
 | `export.js` | PNG export at 300 dpi; the `pHYs` chunk is written by hand so print programs know the size in mm |
-| `sheet.js` | A4 sheet: tries a grid and a staggered honeycomb layout in both orientations and keeps the one with the most circles (5 mm margin, 2 mm gap). Writes the PDF itself: the design once as a lossless 300 dpi image, placed per slot through a circular clip, plus a cut line |
+| `sheet.js` | A4 sheet: tries a grid and a staggered honeycomb layout in both orientations and keeps the one with the most circles (5 mm margin, 2 mm gap). Plans sheet lists (each size on its own pages, in list order). Writes the PDF itself: each design once as a lossless 300 dpi image, placed per slot through a circular clip, plus a cut line |
+| `sheet-panel.js` | the A4 sheet list: entries with size, quantity and 300 dpi PNG, kept in IndexedDB |
 | `i18n.js` | `t(key, params)` and number formatting for strings the server renders into the page |
 
 Key decisions:
