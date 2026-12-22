@@ -1,4 +1,5 @@
-// Unit tests for the A4 layout and the PDF writer; run with `node --test tests/js`.
+// Unit tests for the A4 layout and the PDF writer.
+// Run with: node --test "tests/js/*.test.mjs"
 import assert from "node:assert/strict";
 import { test } from "node:test";
 

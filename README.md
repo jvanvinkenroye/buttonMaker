@@ -116,9 +116,9 @@ Another size only needs an entry in `SIZES`.
 uv sync
 uv run flask --app buttonmaker run          # http://127.0.0.1:5000
 
-uv run playwright install chromium         # once, for the browser tests
+uv run playwright install chromium          # once, for the browser tests
 uv run pytest                               # unit tests and end-to-end tests
-node --test tests/js                        # JavaScript unit tests (sheet layout, PDF)
+node --test "tests/js/*.test.mjs"           # JavaScript unit tests (sheet layout, PDF)
 uv run ruff check && uv run ruff format --check
 uv run mypy src tests
 ```
