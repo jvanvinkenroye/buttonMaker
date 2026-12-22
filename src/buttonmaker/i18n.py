@@ -46,9 +46,14 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "rotate90": "Rotate 90°",
         "image_size": "Size",
         "hint_image": (
-            "Drag to move. Resize with the slider, the mouse wheel, any handle"
-            " or two fingers."
+            "Drag to move; it snaps to the centre (hold Alt to place freely)."
+            " Resize with the slider, the mouse wheel, any handle or two fingers."
         ),
+        "adjust": "Adjust",
+        "grayscale": "Black and white",
+        "brightness": "Brightness",
+        "contrast": "Contrast",
+        "reset_adjust": "Reset",
         "sec_text": "Text",
         "text_placeholder": "Your text",
         "text_color": "Text colour",
@@ -119,9 +124,15 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "rotate90": "90° drehen",
         "image_size": "Größe",
         "hint_image": (
-            "Ziehen zum Verschieben. Größe über den Regler, das Mausrad,"
-            " jeden Anfasser oder zwei Finger."
+            "Ziehen zum Verschieben; rastet in der Mitte ein (Alt gedrückt halten"
+            " für freie Lage). Größe über den Regler, das Mausrad, jeden Anfasser"
+            " oder zwei Finger."
         ),
+        "adjust": "Anpassen",
+        "grayscale": "Schwarz-Weiß",
+        "brightness": "Helligkeit",
+        "contrast": "Kontrast",
+        "reset_adjust": "Zurücksetzen",
         "sec_text": "Text",
         "text_placeholder": "Dein Text",
         "text_color": "Textfarbe",

@@ -41,7 +41,9 @@ function serializeObject(obj) {
   }
   if (obj instanceof FabricImage) {
     if (!obj.imageId) return null;
-    return { type: "image", imageId: obj.imageId, ...transform(obj) };
+    const spec = { type: "image", imageId: obj.imageId, ...transform(obj) };
+    if (obj.adjust) spec.adjust = { ...obj.adjust };
+    return spec;
   }
   if (obj instanceof IText) {
     return {
@@ -75,6 +77,7 @@ async function buildObject(editor, spec, imageStore) {
     if (!url) return null; // image missing from storage: skip it, keep the rest
     const img = await editor.createImage(url, spec.imageId);
     applyTransform(img, spec);
+    if (spec.adjust) editor.setImageAdjust(img, spec.adjust, false);
     return img;
   }
   if (spec.type === "text") {

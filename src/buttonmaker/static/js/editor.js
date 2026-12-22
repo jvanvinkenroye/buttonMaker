@@ -1,5 +1,10 @@
 // Fabric.js is loaded as a UMD bundle and lives on the global object.
-const { Canvas, Circle, Control, FabricImage, IText, Point, controlsUtils } = window.fabric;
+const { Canvas, Circle, Control, FabricImage, IText, Line, Point, config, controlsUtils, filters } =
+  window.fabric;
+
+// Imports are scaled to at most 3000 px (images.js); WebGL filters need the whole
+// image in one texture.
+config.configure({ textureSize: 4096 });
 
 import { buildCurvedText } from "./curved-text.js";
 
@@ -27,6 +32,20 @@ function scaleFromCenter(eventData, transform, x, y) {
   target.set({ scaleX: scale, scaleY: scale });
   target.setPositionByOrigin(center, "center", "center");
   return true;
+}
+
+// Moving an object snaps its centre to the canvas centre within this distance.
+export const SNAP_PX = 6;
+
+export const NO_ADJUST = Object.freeze({ grayscale: false, brightness: 0, contrast: 0 });
+
+// Brightness and contrast run from -100 to 100 in the UI, -1 to 1 in Fabric.
+function buildFilters(adjust) {
+  const list = [];
+  if (adjust.grayscale) list.push(new filters.Grayscale());
+  if (adjust.brightness) list.push(new filters.Brightness({ brightness: adjust.brightness / 100 }));
+  if (adjust.contrast) list.push(new filters.Contrast({ contrast: adjust.contrast / 100 }));
+  return list;
 }
 
 const SCALE_CONTROL_KEYS = ["tl", "tr", "bl", "br", "ml", "mr", "mt", "mb"];
@@ -70,7 +89,9 @@ export class ButtonEditor {
     });
 
     this.buildGuides();
+    this.buildSnapLines();
     this.bindCanvasEvents();
+    this.bindSnapping();
     this.bindTouchGestures();
   }
 
@@ -150,8 +171,69 @@ export class ButtonEditor {
     this.keepGuidesOnTop();
   }
 
+  // Centre lines, visible only while an object is snapped.
+  buildSnapLines() {
+    const style = {
+      stroke: "#d2453c",
+      strokeWidth: 1,
+      strokeDashArray: [5, 4],
+      selectable: false,
+      evented: false,
+      visible: false,
+      isGuide: true,
+    };
+    this.snapLines = {
+      x: new Line([CENTER, 0, CENTER, CANVAS_PX], style),
+      y: new Line([0, CENTER, CANVAS_PX, CENTER], style),
+    };
+    this.canvas.add(this.snapLines.x, this.snapLines.y);
+  }
+
+  bindSnapping() {
+    const hide = () => {
+      if (!this.snapLines.x.visible && !this.snapLines.y.visible) return;
+      this.snapLines.x.visible = this.snapLines.y.visible = false;
+      this.canvas.requestRenderAll();
+    };
+    this.canvas.on("object:moving", (opt) => {
+      const obj = opt.target;
+      // Curved text is positioned by its angle around the centre, not by moving.
+      if (ButtonEditor.isCurved(obj) || opt.e?.altKey) {
+        hide();
+        return;
+      }
+      const c = obj.getCenterPoint();
+      const snapX = Math.abs(c.x - CENTER) < SNAP_PX;
+      const snapY = Math.abs(c.y - CENTER) < SNAP_PX;
+      if (snapX || snapY) {
+        obj.setPositionByOrigin(
+          new Point(snapX ? CENTER : c.x, snapY ? CENTER : c.y),
+          "center",
+          "center",
+        );
+      }
+      this.snapLines.x.visible = snapX;
+      this.snapLines.y.visible = snapY;
+    });
+    this.canvas.on("mouse:up", hide);
+    this.canvas.on("object:modified", hide);
+  }
+
+  static adjustOf(img) {
+    return img.adjust ?? NO_ADJUST;
+  }
+
+  setImageAdjust(img, patch, emit = true) {
+    img.adjust = { ...ButtonEditor.adjustOf(img), ...patch };
+    img.filters = buildFilters(img.adjust);
+    img.applyFilters();
+    this.canvas.requestRenderAll();
+    if (emit) this.emitChange();
+  }
+
   keepGuidesOnTop() {
     for (const g of this.guides) this.canvas.bringObjectToFront(g);
+    for (const l of Object.values(this.snapLines ?? {})) this.canvas.bringObjectToFront(l);
     this.canvas.requestRenderAll();
   }
 
