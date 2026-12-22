@@ -1,9 +1,11 @@
 import re
+from pathlib import Path
 
 import pytest
 from flask.testing import FlaskClient
 
 from buttonmaker import create_app
+from buttonmaker.assets import static_version
 from buttonmaker.i18n import CLIENT_KEYS, LANGUAGES, TRANSLATIONS
 from buttonmaker.sizes import DEFAULT_SIZE, SIZES
 
@@ -102,7 +104,7 @@ def test_guide_links_existing_screenshots(client: FlaskClient, lang: str) -> Non
     assert resp.status_code == 200
     html = resp.get_data(as_text=True)
     assert f'<html lang="{lang}">' in html
-    images = re.findall(r'src="(/static/tutorial/[^"]+)"', html)
+    images = re.findall(r'src="(/assets/[^"]+/tutorial/[^"]+)"', html)
     assert len(images) == 9
     for src in images:
         assert f"/tutorial/{lang}/" in src
@@ -123,6 +125,7 @@ def test_editor_offers_a4_sheet(client: FlaskClient) -> None:
     data = client.get("/").data
     assert b'id="download-pdf"' in data
     assert client.get("/static/js/sheet.js").status_code == 200
+    assert "js/tools.js" in data.decode()
 
 
 @pytest.mark.parametrize(
@@ -166,3 +169,41 @@ def test_hsts_only_over_https(client: FlaskClient) -> None:
 def test_language_cookie_is_secure_behind_https_proxy(client: FlaskClient) -> None:
     resp = client.get("/?lang=de", headers={"X-Forwarded-Proto": "https"})
     assert "Secure" in resp.headers["Set-Cookie"]
+
+
+# --- Asset caching -----------------------------------------------------------
+
+
+def asset_urls(html: str) -> list[str]:
+    return re.findall(r'(?:src|href)="(/assets/[^"]+)"', html)
+
+
+def test_pages_use_versioned_assets(client: FlaskClient) -> None:
+    urls = asset_urls(client.get("/").get_data(as_text=True))
+    assert {u.rsplit("/", 2)[-2] + "/" + u.rsplit("/", 1)[-1] for u in urls} >= {
+        "css/app.css",
+        "js/tools.js",
+        "vendor/fabric.min.js",
+    }
+    assert len({u.split("/")[2] for u in urls}) == 1  # one version for all
+
+
+def test_versioned_assets_are_immutable(client: FlaskClient) -> None:
+    url = asset_urls(client.get("/").get_data(as_text=True))[0]
+    cache = client.get(url).headers["Cache-Control"]
+    assert "immutable" in cache and "max-age=31536000" in cache
+
+
+def test_outdated_version_is_not_cached(client: FlaskClient) -> None:
+    resp = client.get("/assets/0000outdated/js/tools.js")
+    assert resp.status_code == 200
+    assert "no-cache" in resp.headers["Cache-Control"]
+    assert client.get("/assets/0000outdated/js/missing.js").status_code == 404
+
+
+def test_version_changes_with_content(tmp_path: Path) -> None:
+    (tmp_path / "a.js").write_text("one")
+    before = static_version(tmp_path)
+    assert static_version(tmp_path) == before
+    (tmp_path / "a.js").write_text("two")
+    assert static_version(tmp_path) != before

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ _('brand') }}</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%23c8362d'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <link rel="stylesheet" href="{{ asset_url('css/app.css') }}">
 </head>
 <body>
   <div class="test-notice" role="note">
@@ -114,7 +114,7 @@
   </main>
 
   <script type="application/json" id="i18n">{{ client_strings | tojson }}</script>
-  <script src="{{ url_for('static', filename='vendor/fabric.min.js') }}"></script>
-  <script type="module" src="{{ url_for('static', filename='js/tools.js') }}"></script>
+  <script src="{{ asset_url('vendor/fabric.min.js') }}"></script>
+  <script type="module" src="{{ asset_url('js/tools.js') }}"></script>
 </body>
 </html>

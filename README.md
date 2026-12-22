@@ -42,7 +42,7 @@ Browser                                         Flask (gunicorn)
 │ editor.js       Fabric canvas, clip,   │◄─────│ /guide       guide (EN/DE)   │
 │                 guides, gestures       │      │ /api/sizes   sizes (JSON)    │
 │ curved-text.js  text on an arc         │      │ /healthz     health check    │
-│ export.js       PNG at 300 dpi         │      │ /static/     JS, CSS, images │
+│ export.js       PNG at 300 dpi         │      │ /assets/<v>/ JS, CSS, images │
 │ sheet.js        A4 layout + PDF writer │      └──────────────────────────────┘
 │ i18n.js         UI strings from server │
 └────────────────────────────────────────┘
@@ -57,6 +57,7 @@ Browser                                         Flask (gunicorn)
 | --- | --- |
 | `__init__.py` | `create_app()`, app factory |
 | `app.py` | routes `/`, `/guide`, `/api/sizes`, `/healthz`; `/anleitung` redirects to the German guide; security headers |
+| `assets.py` | versioned asset URLs `/assets/<hash>/...` with one-year immutable caching; the hash covers every static file |
 | `i18n.py` | translation table (EN/DE) and locale selection: `?lang=` (kept in a cookie), then `Accept-Language`, default English |
 | `sizes.py` | `ButtonSize` table, the single source of all dimensions |
 | `templates/` | `index.html` (editor), `guide_base.html` with `guide_en.html` / `guide_de.html` |
@@ -84,6 +85,9 @@ Key decisions:
   allows only the app's own origin (plus `data:`/`blob:` images for uploads and the
   preview), no inline scripts, no framing. `ProxyFix` trusts fly.io's
   `X-Forwarded-Proto`, which enables HSTS and secure cookies behind the proxy.
+- **Caching without a bundler:** pages reference `/assets/<hash>/js/tools.js`. Relative
+  module imports resolve inside the same versioned path, so every file can be cached for
+  a year and a deploy with changed files simply yields new URLs.
 - **No build step:** plain ES modules and a vendored Fabric.js; translations come from
   the server as JSON instead of a client-side i18n framework.
 
