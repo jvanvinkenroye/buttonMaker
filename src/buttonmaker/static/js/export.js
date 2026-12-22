@@ -1,4 +1,5 @@
 import { CANVAS_PX } from "./editor.js";
+import { buildPdf, canvasToFlateRgb, sheetContent, sheetLayout } from "./sheet.js";
 
 export const EXPORT_DPI = 300;
 const MM_PER_INCH = 25.4;
@@ -13,6 +14,23 @@ export async function exportPng(editor) {
   const blob = await new Promise((resolve) => canvasEl.toBlob(resolve, "image/png"));
   const withDpi = await setPngDpi(blob, EXPORT_DPI);
   download(withDpi, `button-${editor.size.key}mm-${EXPORT_DPI}dpi.png`);
+}
+
+// Gleiche Aufloesung wie das PNG, damit der Bogen genauso scharf druckt.
+export async function exportSheetPdf(editor) {
+  const size = editor.size;
+  const points = sheetLayout(size.paper_mm);
+  const targetPx = exportPixelSize(size);
+  const canvasEl = editor.render({ multiplier: targetPx / CANVAS_PX });
+  const image = await canvasToFlateRgb(canvasEl);
+  const pdf = buildPdf({
+    imageWidth: image.width,
+    imageHeight: image.height,
+    imageData: image.data,
+    content: sheetContent(points, size.paper_mm),
+    title: `Buttons ${size.label} A4`,
+  });
+  download(pdf, `buttons-${size.key}mm-a4-${points.length}x.pdf`);
 }
 
 export function previewDataUrl(editor, outputPx = 240) {

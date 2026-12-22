@@ -4,7 +4,7 @@
 
 Schlanker Browser-Editor für runde Button-Motive: Bild hochladen, im Kreis zoomen,
 verschieben und drehen, Text und Hintergrundfarbe ergänzen, als druckfertiges PNG
-(300 dpi) herunterladen.
+(300 dpi) oder als platzoptimierten DIN-A4-Bogen (PDF) herunterladen.
 
 - Text gerade oder als Bogen oben/unten um die Buttonmitte (Radius, Position, Abstand);
   Bogentext lässt sich durch Ziehen um die Mitte drehen.
@@ -63,6 +63,11 @@ Es werden keine Secrets benötigt.
 - Die Arbeitsfläche entspricht der Papiereinlage; ein kreisförmiger `clipPath`
   schneidet alles außerhalb ab. Der Export ist ein quadratisches PNG mit transparenten
   Ecken, 300 dpi und gesetztem `pHYs`-Chunk, damit Druckprogramme die Größe in mm kennen.
+- Der A4-Bogen (`static/js/sheet.js`) probiert Raster und versetzte Wabenanordnung,
+  jeweils quer und hochkant, und nimmt die mit den meisten Kreisen (5 mm Rand, 2 mm
+  Abstand; 32 mm: 30, 38 mm: 18, 50 mm: 13, 59 mm: 11 Stück). Das PDF wird im Browser
+  geschrieben: das Motiv steckt einmal als verlustfreies 300-dpi-Bild drin und wird
+  pro Platz über einen Kreis-Clip platziert, dazu eine graue Haarlinie als Schnittkante.
 
 ## Größen
 

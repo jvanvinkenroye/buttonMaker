@@ -54,3 +54,9 @@ def test_anleitung_links_existing_screenshots(client: FlaskClient) -> None:
 
 def test_editor_links_anleitung(client: FlaskClient) -> None:
     assert b'href="/anleitung"' in client.get("/").data
+
+
+def test_editor_offers_a4_sheet(client: FlaskClient) -> None:
+    data = client.get("/").data
+    assert b'id="download-pdf"' in data
+    assert client.get("/static/js/sheet.js").status_code == 200

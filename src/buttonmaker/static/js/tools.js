@@ -1,6 +1,13 @@
 import { CURVE_DEFAULTS } from "./curved-text.js";
 import { ButtonEditor, CANVAS_PX } from "./editor.js";
-import { EXPORT_DPI, exportPixelSize, exportPng, previewDataUrl } from "./export.js";
+import {
+  EXPORT_DPI,
+  exportPixelSize,
+  exportPng,
+  exportSheetPdf,
+  previewDataUrl,
+} from "./export.js";
+import { sheetLayout } from "./sheet.js";
 
 const { FabricImage, IText } = window.fabric;
 
@@ -32,6 +39,7 @@ function updateSizeInfo() {
   $("preview-label").textContent = s.label;
   const px = exportPixelSize(s);
   $("export-info").textContent = `Export: ${px} x ${px} px, ${EXPORT_DPI} dpi`;
+  $("sheet-info").textContent = `A4-Bogen: ${sheetLayout(s.paper_mm).length} Buttons`;
 }
 
 editor.onChange(schedulePreview);
@@ -220,6 +228,15 @@ $("clear").addEventListener("click", () => {
   $("bg-color").value = "#ffffff";
 });
 $("download").addEventListener("click", () => exportPng(editor));
+$("download-pdf").addEventListener("click", async (e) => {
+  const button = e.currentTarget;
+  button.disabled = true;
+  try {
+    await exportSheetPdf(editor);
+  } finally {
+    button.disabled = false;
+  }
+});
 
 // --- Responsives Canvas ---------------------------------------------------
 
