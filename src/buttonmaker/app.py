@@ -11,6 +11,7 @@ from flask import (
     url_for,
 )
 from flask.typing import ResponseReturnValue
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from buttonmaker.i18n import (
     COOKIE_NAME,
@@ -23,9 +24,35 @@ from buttonmaker.sizes import DEFAULT_SIZE, SIZES
 
 ONE_YEAR = 365 * 24 * 3600
 
+# Everything is served by the app itself. Images come from blob: (uploads) and data:
+# (preview, favicon) URLs. The i18n JSON block is not executed, so no inline scripts.
+CSP_DIRECTIVES = (
+    "default-src 'self'",
+    "img-src 'self' data: blob:",
+    "style-src 'self'",
+    "script-src 'self'",
+    "font-src 'self'",
+    "connect-src 'self'",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'none'",
+    "frame-ancestors 'none'",
+)
+CONTENT_SECURITY_POLICY = "; ".join(CSP_DIRECTIVES)
+
+SECURITY_HEADERS = {
+    "Content-Security-Policy": CONTENT_SECURITY_POLICY,
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",
+    "Cross-Origin-Opener-Policy": "same-origin",
+}
+
 
 def create_app() -> Flask:
     app = Flask(__name__)
+    # fly.io terminates TLS and forwards the original scheme and client address.
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)  # type: ignore[method-assign]
 
     @app.before_request
     def set_locale() -> None:
@@ -55,6 +82,16 @@ def create_app() -> Flask:
         # Pages differ by language, so shared caches must keep the variants apart.
         if response.mimetype == "text/html":
             response.vary.update(("Accept-Language", "Cookie"))
+        return response
+
+    @app.after_request
+    def security_headers(response: Response) -> Response:
+        for name, value in SECURITY_HEADERS.items():
+            response.headers.setdefault(name, value)
+        if request.is_secure:
+            response.headers.setdefault(
+                "Strict-Transport-Security", f"max-age={ONE_YEAR}"
+            )
         return response
 
     @app.get("/")

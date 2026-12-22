@@ -56,7 +56,7 @@ Browser                                         Flask (gunicorn)
 | File | Role |
 | --- | --- |
 | `__init__.py` | `create_app()`, app factory |
-| `app.py` | routes `/`, `/guide`, `/api/sizes`, `/healthz`; `/anleitung` redirects to the German guide |
+| `app.py` | routes `/`, `/guide`, `/api/sizes`, `/healthz`; `/anleitung` redirects to the German guide; security headers |
 | `i18n.py` | translation table (EN/DE) and locale selection: `?lang=` (kept in a cookie), then `Accept-Language`, default English |
 | `sizes.py` | `ButtonSize` table, the single source of all dimensions |
 | `templates/` | `index.html` (editor), `guide_base.html` with `guide_en.html` / `guide_de.html` |
@@ -80,6 +80,10 @@ Key decisions:
   export only scales it to 300 dpi with a multiplier.
 - **PDF without a library:** a sheet needs one image, circular clips and lines. A little
   over 100 lines do that instead of another dependency in the browser.
+- **Strict security headers:** everything is self-hosted, so the Content-Security-Policy
+  allows only the app's own origin (plus `data:`/`blob:` images for uploads and the
+  preview), no inline scripts, no framing. `ProxyFix` trusts fly.io's
+  `X-Forwarded-Proto`, which enables HSTS and secure cookies behind the proxy.
 - **No build step:** plain ES modules and a vendored Fabric.js; translations come from
   the server as JSON instead of a client-side i18n framework.
 

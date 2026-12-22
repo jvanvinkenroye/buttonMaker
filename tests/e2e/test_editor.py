@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import cast
 
 import pytest
-from playwright.sync_api import Browser, Page
+from playwright.sync_api import Browser, Page, expect
 from pypdf import PdfReader
 from pypdf.generic import DictionaryObject, NumberObject
 
@@ -143,6 +143,6 @@ def test_pinch_scales_and_rotates_selection(
 def test_language_switch_translates_client_strings(editor: Page) -> None:
     assert editor.text_content("#sheet-info") == "A4 sheet: 30 buttons"
     editor.click('.lang-switch a[hreflang="de"]')
-    editor.wait_for_function("window.buttonEditor")
-    assert editor.text_content("#sheet-info") == "A4-Bogen: 30 Buttons"
-    assert "41,4 mm" in (editor.text_content(".legend") or "")
+    # Locator assertions poll without eval, which the CSP would block.
+    expect(editor.locator("#sheet-info")).to_have_text("A4-Bogen: 30 Buttons")
+    expect(editor.locator(".legend")).to_contain_text("41,4 mm")
