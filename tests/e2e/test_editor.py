@@ -146,3 +146,53 @@ def test_language_switch_translates_client_strings(editor: Page) -> None:
     # Locator assertions poll without eval, which the CSP would block.
     expect(editor.locator("#sheet-info")).to_have_text("A4-Bogen: 30 Buttons")
     expect(editor.locator(".legend")).to_contain_text("41,4 mm")
+
+
+PINCH_SELECTED = """() => {
+    const ed = window.buttonEditor;
+    const obj = ed.canvas.getActiveObject();
+    const el = ed.canvas.upperCanvasEl;
+    const rect = el.getBoundingClientRect();
+    const k = rect.width / ed.canvas.width;
+    const c = obj.getCenterPoint();
+    const x = rect.left + c.x * k;
+    const y = rect.top + c.y * k;
+    const touch = (id, tx, ty) => new Touch({ identifier: id, target: el,
+                                              clientX: tx, clientY: ty });
+    const fire = (type, touches, changed) => el.dispatchEvent(new TouchEvent(type, {
+        touches, targetTouches: touches, changedTouches: changed ?? touches,
+        bubbles: true, cancelable: true }));
+    const a = touch(1, x - 20, y);
+    const b = touch(2, x + 20, y);
+    fire("touchstart", [a, b]);
+    const a2 = touch(1, x - 40, y);
+    const b2 = touch(2, x + 40, y);
+    fire("touchmove", [a2, b2]);
+    fire("touchend", [b2], [a2]);
+    fire("touchend", [], [b2]);
+    const now = ed.canvas.getActiveObject();
+    return { editing: now.isEditing, scale: now.scaleX,
+             locked: now.lockMovementX || now.lockMovementY };
+}"""
+
+
+def test_pinch_on_selected_text_does_not_start_editing(
+    browser: Browser, base_url: str
+) -> None:
+    context = browser.new_context(has_touch=True)
+    page = context.new_page()
+    page.goto(f"{base_url}/?lang=en")
+    wait_ready(page)
+    page.fill("#text-value", "Pinch me")
+    page.click("#add-text")
+    result = page.evaluate(PINCH_SELECTED)
+    assert result["scale"] == pytest.approx(2)
+    assert not result["editing"]  # no keyboard popping up on phones
+    assert not result["locked"]
+    # A plain tap on the selected text still starts editing.
+    box = page.locator(".upper-canvas").bounding_box()
+    assert box
+    page.touchscreen.tap(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+    page.wait_for_timeout(100)
+    assert page.evaluate("window.buttonEditor.canvas.getActiveObject().isEditing")
+    context.close()

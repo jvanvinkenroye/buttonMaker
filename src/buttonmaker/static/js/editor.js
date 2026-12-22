@@ -312,6 +312,10 @@ export class ButtonEditor {
         // IText locks movement itself while editing and restores the locks when it
         // exits; that would clash with our locks.
         if (obj.isEditing) obj.exitEditing();
+        // The first finger reached Fabric as a tap on already selected text, which
+        // would start editing (and open the phone keyboard) when the fingers lift.
+        // IText only does that while `selected` is set; the next tap sets it again.
+        if (obj instanceof IText) obj.selected = false;
         const g = geometry(e.touches);
         this.pinch = {
           obj,
