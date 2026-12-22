@@ -13,6 +13,7 @@ from flask import (
 from flask.typing import ResponseReturnValue
 from werkzeug.middleware.proxy_fix import ProxyFix
 
+from buttonmaker.assets import ONE_YEAR, init_assets
 from buttonmaker.i18n import (
     COOKIE_NAME,
     LANGUAGES,
@@ -21,8 +22,6 @@ from buttonmaker.i18n import (
     translate,
 )
 from buttonmaker.sizes import DEFAULT_SIZE, SIZES
-
-ONE_YEAR = 365 * 24 * 3600
 
 # Everything is served by the app itself. Images come from blob: (uploads) and data:
 # (preview, favicon) URLs. The i18n JSON block is not executed, so no inline scripts.
@@ -53,6 +52,7 @@ def create_app() -> Flask:
     app = Flask(__name__)
     # fly.io terminates TLS and forwards the original scheme and client address.
     app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)  # type: ignore[method-assign]
+    init_assets(app)
 
     @app.before_request
     def set_locale() -> None:
