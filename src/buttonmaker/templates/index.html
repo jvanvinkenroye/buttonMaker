@@ -8,9 +8,12 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
 </head>
 <body>
-  <div class="test-notice" role="note">Nur für Test-Zwecke, kein Produktivbetrieb!</div>
+  <div class="test-notice" role="note">
+    <strong>Nur für Test-Zwecke, kein Produktivbetrieb!</strong>
+    <span>Dein Bild bleibt auf deinem Gerät, wird nicht hochgeladen und nicht gespeichert – vor dem Schließen herunterladen.</span>
+  </div>
   <header class="topbar">
-    <div class="brand"><span class="dot"></span>Button-Designer</div>
+    <div class="brand">Button-Designer</div>
     <label class="size-select">
       <span>Größe</span>
       <select id="size">
@@ -34,11 +37,13 @@
           <strong>Bild wählen</strong>
           <span>oder hierher ziehen</span>
         </label>
-        <div class="row">
-          <button id="fit-image" type="button">Einpassen</button>
+        <div class="row wrap">
+          <button id="fit-image" type="button" title="Bild bedeckt die ganze Papiereinlage">Füllen</button>
+          <button id="contain-image" type="button" title="Ganzes Bild im Kreis Max. Motiv">Ganz zeigen</button>
           <button id="rotate" type="button">90° drehen</button>
         </div>
-        <p class="hint">Ziehen zum Verschieben, Mausrad, Ecken oder zwei Finger zum Zoomen und Drehen.</p>
+        <label class="slider">Größe <input id="image-scale" type="range" min="10" max="300" value="100" disabled> <output id="image-scale-value">100 %</output></label>
+        <p class="hint">Ziehen zum Verschieben. Größe über den Regler, das Mausrad, jeden Anfasser oder zwei Finger.</p>
       </section>
 
       <section>

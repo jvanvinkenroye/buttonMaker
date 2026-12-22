@@ -1,5 +1,5 @@
 // Fabric.js wird als UMD-Bundle geladen und haengt am globalen Objekt.
-const { Canvas, Circle, FabricImage, IText, Point } = window.fabric;
+const { Canvas, Circle, Control, FabricImage, IText, Point, controlsUtils } = window.fabric;
 
 import { buildCurvedText } from "./curved-text.js";
 
@@ -13,6 +13,38 @@ const GUIDE_STYLES = {
   motif: { stroke: "#d2453c", strokeDashArray: [6, 4] },
   safe: { stroke: "#2f7ad1", strokeDashArray: [2, 4] },
 };
+
+// Skaliert proportional um den Mittelpunkt, egal an welchem Anfasser gezogen wird.
+// Bei einem Bild, das die Papiereinlage fuellt, liegen die Ecken ausserhalb der
+// Arbeitsflaeche; so reicht jeder sichtbare Anfasser zum Zoomen.
+function scaleFromCenter(eventData, transform, x, y) {
+  const target = transform.target;
+  const center = target.getCenterPoint();
+  const startDist = Math.hypot(transform.ex - center.x, transform.ey - center.y);
+  if (startDist < 1) return false;
+  const dist = Math.hypot(x - center.x, y - center.y);
+  const scale = Math.max(0.01, transform.original.scaleX * (dist / startDist));
+  target.set({ scaleX: scale, scaleY: scale });
+  target.setPositionByOrigin(center, "center", "center");
+  return true;
+}
+
+const SCALE_CONTROL_KEYS = ["tl", "tr", "bl", "br", "ml", "mr", "mt", "mb"];
+
+function useCenteredScaling(img) {
+  const controls = { ...img.controls };
+  for (const key of SCALE_CONTROL_KEYS) {
+    const base = controls[key];
+    controls[key] = new Control({
+      x: base.x,
+      y: base.y,
+      cursorStyleHandler: controlsUtils.scaleCursorStyleHandler,
+      actionHandler: controlsUtils.wrapWithFireEvent("scaling", scaleFromCenter),
+      actionName: "scale",
+    });
+  }
+  img.controls = controls;
+}
 
 export class ButtonEditor {
   constructor(canvasEl, size) {
@@ -292,6 +324,7 @@ export class ButtonEditor {
 
   async addImage(url) {
     const img = await FabricImage.fromURL(url);
+    useCenteredScaling(img);
     this.coverPaper(img);
     this.canvas.add(img);
     this.canvas.setActiveObject(img);
@@ -300,17 +333,42 @@ export class ButtonEditor {
 
   // Bild fuellt die ganze Papiereinlage (wie CSS object-fit: cover), weil das Motiv laut
   // Datenblatt bis zum Beschnitt auslaufen muss; sonst blitzt am Rand Hintergrund durch.
-  coverPaper(img) {
+  // Seitenlaengen so, wie das Bild nach 90-Grad-Drehungen auf der Flaeche liegt.
+  static imageBox(img) {
     const rotated = Math.round(img.angle / 90) % 2 !== 0;
-    const w = rotated ? img.height : img.width;
-    const h = rotated ? img.width : img.height;
-    const scale = CANVAS_PX / Math.min(w, h);
+    return rotated ? { w: img.height, h: img.width } : { w: img.width, h: img.height };
+  }
+
+  // Skalierung, bei der das Bild die ganze Papiereinlage bedeckt.
+  coverScale(img) {
+    const { w, h } = ButtonEditor.imageBox(img);
+    return CANVAS_PX / Math.min(w, h);
+  }
+
+  // Skalierung, bei der das ganze Bild in den Kreis "Max. Motiv" passt; runde
+  // Vorlagen liegen dann genau auf dem sichtbaren Bereich.
+  containScale(img) {
+    const { w, h } = ButtonEditor.imageBox(img);
+    return (2 * this.radiusPx("motif")) / Math.max(w, h);
+  }
+
+  setImageScale(img, scale, { recenter = false } = {}) {
+    const center = recenter ? new Point(CENTER, CENTER) : img.getCenterPoint();
     img.set({ scaleX: scale, scaleY: scale });
-    img.setPositionByOrigin(new Point(CENTER, CENTER), "center", "center");
+    img.setPositionByOrigin(center, "center", "center");
     img.setCoords();
     this.canvas.requestRenderAll();
     this.emitChange();
   }
+
+  coverPaper(img) {
+    this.setImageScale(img, this.coverScale(img), { recenter: true });
+  }
+
+  containMotif(img) {
+    this.setImageScale(img, this.containScale(img), { recenter: true });
+  }
+
 
   addText(text, { fontFamily, fill, fontSize }) {
     const obj = new IText(text, {

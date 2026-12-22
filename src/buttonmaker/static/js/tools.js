@@ -86,11 +86,41 @@ for (const target of dropTargets) {
   });
 }
 
-$("fit-image").addEventListener("click", () => {
+// Ausgewaehltes Bild, sonst das oberste: so wirken die Knoepfe auch ohne Auswahl.
+function targetImage() {
   const obj = editor.canvas.getActiveObject();
-  const img = obj instanceof FabricImage ? obj : editor.contentObjects().findLast((o) => o instanceof FabricImage);
+  if (obj instanceof FabricImage) return obj;
+  return editor.contentObjects().findLast((o) => o instanceof FabricImage) ?? null;
+}
+
+// Regler zeigt die Groesse relativ zu "Fuellen" (100 %).
+function syncImageScale() {
+  const img = targetImage();
+  const slider = $("image-scale");
+  slider.disabled = !img;
+  if (!img) return;
+  const pct = Math.round((img.scaleX / editor.coverScale(img)) * 100);
+  slider.value = String(pct);
+  $("image-scale-value").textContent = `${pct} %`;
+}
+
+$("fit-image").addEventListener("click", () => {
+  const img = targetImage();
   if (img) editor.coverPaper(img);
 });
+$("contain-image").addEventListener("click", () => {
+  const img = targetImage();
+  if (img) editor.containMotif(img);
+});
+$("image-scale").addEventListener("input", (e) => {
+  const img = targetImage();
+  if (!img) return;
+  editor.setImageScale(img, (editor.coverScale(img) * Number(e.target.value)) / 100);
+});
+editor.onChange(syncImageScale);
+editor.canvas.on("object:scaling", syncImageScale);
+editor.canvas.on("selection:created", syncImageScale);
+editor.canvas.on("selection:updated", syncImageScale);
 $("rotate").addEventListener("click", () => editor.rotateActive(90));
 
 // --- Text ------------------------------------------------------------------

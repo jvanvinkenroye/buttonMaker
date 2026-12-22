@@ -60,3 +60,8 @@ def test_editor_offers_a4_sheet(client: FlaskClient) -> None:
     data = client.get("/").data
     assert b'id="download-pdf"' in data
     assert client.get("/static/js/sheet.js").status_code == 200
+
+
+def test_pages_explain_images_stay_local(client: FlaskClient) -> None:
+    assert b"nicht hochgeladen" in client.get("/").data
+    assert b"nicht an den Server" in client.get("/anleitung").data

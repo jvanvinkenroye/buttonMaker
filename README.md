@@ -1,92 +1,133 @@
 # Button-Designer
 
+![Status](https://img.shields.io/badge/stand-nur_Test-yellow)
+![Python](https://img.shields.io/badge/python-3.12-3776ab?logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/flask-3-000000?logo=flask&logoColor=white)
+![Fabric.js](https://img.shields.io/badge/fabric.js-6.9.1-e34f26)
+![uv](https://img.shields.io/badge/uv-managed-de5fe9?logo=uv&logoColor=white)
+![Ruff](https://img.shields.io/badge/code_style-ruff-d7ff64?logo=ruff&logoColor=black)
+![mypy](https://img.shields.io/badge/mypy-strict-2a6db2)
+[![Lizenz: MIT](https://img.shields.io/badge/lizenz-MIT-green)](LICENSE)
+
 > **Hinweis:** Nur für Test-Zwecke, kein Produktivbetrieb!
 
-Schlanker Browser-Editor für runde Button-Motive: Bild hochladen, im Kreis zoomen,
-verschieben und drehen, Text und Hintergrundfarbe ergänzen, als druckfertiges PNG
-(300 dpi) oder als platzoptimierten DIN-A4-Bogen (PDF) herunterladen.
+## Zweck
 
-- Text gerade oder als Bogen oben/unten um die Buttonmitte (Radius, Position, Abstand);
-  Bogentext lässt sich durch Ziehen um die Mitte drehen.
-- Läuft auch auf dem Handy: Layout untereinander, Arbeitsfläche skaliert mit,
-  zwei Finger zoomen und drehen das ausgewählte Objekt.
+Ein schlanker Ersatz für Online-Designer wie den von Badgematic: Wer Anstecker
+(Buttons) mit einer Buttonmaschine presst, braucht ein rundes Motiv in exakt der
+richtigen Größe, mit Beschnitt für den umgeklappten Rand. Der Button-Designer erledigt
+genau das und nicht mehr:
 
-## Anleitung
+- Bild hochladen, im Kreis verschieben, zoomen und drehen
+- Text gerade oder im Bogen oben/unten um die Mitte, dazu eine Hintergrundfarbe
+- Hilfslinien für Papiereinlage, Außenkante, maximales Motiv und Sicherheitszone
+- Download als druckfertiges PNG (300 dpi) oder als platzoptimierter DIN-A4-Bogen (PDF)
+- Bedienbar mit Maus und auf dem Handy (zwei Finger zoomen und drehen)
 
-Bebilderte Anleitung unter `/anleitung` (lokal <http://127.0.0.1:5000/anleitung>).
-Die Screenshots erzeugt [shot-scraper](https://shot-scraper.datasette.io/) aus
-`docs/tutorial/shots.yml`; nach Änderungen an der Oberfläche neu erzeugen:
+Bewusst nicht enthalten: Benutzerkonten, Speichern von Entwürfen, Bestellung oder
+Bezahlung. Eine bebilderte Anleitung liegt unter `/anleitung`.
 
-```bash
-uvx shot-scraper install                      # einmalig: Browser laden
-uvx shot-scraper multi docs/tutorial/shots.yml --retina
+## Architektur
+
+Die ganze Bildbearbeitung läuft im Browser. Der Server liefert nur statische Dateien
+und die Größentabelle aus; hochgeladene Bilder verlassen das Gerät nie, und nichts wird
+gespeichert.
+
+```
+Browser                                         Flask (gunicorn)
+┌────────────────────────────────────────┐      ┌──────────────────────────────┐
+│ tools.js        UI-Verdrahtung, Upload │ GET  │ /            Editor          │
+│ editor.js       Fabric-Canvas, Clip,   │◄─────│ /anleitung   Anleitung       │
+│                 Hilfslinien, Gesten    │      │ /api/sizes   Größen (JSON)   │
+│ curved-text.js  Bogentext              │      │ /healthz     Healthcheck     │
+│ export.js       PNG 300 dpi            │      │ /static/     JS, CSS, Bilder │
+│ sheet.js        A4-Layout + PDF-Writer │      └──────────────────────────────┘
+└────────────────────────────────────────┘
+        │ Bild per Blob-URL, nur lokal
+        ▼
+   Download: PNG / PDF
 ```
 
-`shots.yml` startet dafür `docs/tutorial/serve.py` (App plus `helper.js`, das vor jedem
-Bild Beispielmotiv und Texte setzt) auf Port 5099.
+### Server (`src/buttonmaker/`)
 
-## Start
+| Datei | Aufgabe |
+| --- | --- |
+| `__init__.py` | `create_app()`, App-Factory |
+| `app.py` | Routen `/`, `/anleitung`, `/api/sizes`, `/healthz` |
+| `sizes.py` | `ButtonSize`-Tabelle: einzige Quelle für alle Maße |
+| `templates/` | `index.html` (Editor), `anleitung.html` |
+
+### Client (`src/buttonmaker/static/js/`)
+
+| Modul | Aufgabe |
+| --- | --- |
+| `editor.js` | `ButtonEditor`: Arbeitsfläche 520 px = Papiereinlage, kreisförmiger `clipPath`, Hilfslinien als nicht exportierte Objekte, Größenwechsel, Mausrad- und Pinch-Zoom, proportionales Skalieren um die Bildmitte |
+| `curved-text.js` | Bogentext: jedes Zeichen ein eigenes Textobjekt in einer Gruppe, auf dem Kreis um die Buttonmitte platziert |
+| `tools.js` | Bedienelemente, Upload und Drag-and-Drop, Live-Vorschau, responsive Skalierung |
+| `export.js` | PNG-Export in 300 dpi; der `pHYs`-Chunk wird von Hand gesetzt, damit Druckprogramme die Größe in mm kennen |
+| `sheet.js` | A4-Bogen: probiert Raster und versetzte Wabenanordnung quer und hochkant und nimmt die mit den meisten Kreisen (5 mm Rand, 2 mm Abstand). Schreibt das PDF selbst: Motiv einmal als verlustfreies 300-dpi-Bild, je Platz über einen Kreis-Clip gesetzt, dazu eine Schnittlinie |
+
+Die wichtigsten Entscheidungen:
+
+- **Kein Server-Upload:** Datenschutz und Einfachheit. Der Server bleibt zustandslos, und
+  die fly.io-Maschine kann im Leerlauf schlafen.
+- **Arbeitsfläche = Papiereinlage:** Was auf dem Canvas liegt, ist exakt das Druckbild.
+  Der Export rechnet nur mit einem Multiplikator auf 300 dpi hoch.
+- **PDF ohne Bibliothek:** Ein Bogen braucht nur ein Bild, Kreis-Clips und Linien. Dafür
+  reichen gut 100 Zeilen statt einer zusätzlichen Abhängigkeit im Browser.
+
+### Maße
+
+`sizes.py`:
+
+| Button | Papiereinlage | Außenkante | Max. Motiv | Sicherheitszone | A4-Bogen |
+| --- | --- | --- | --- | --- | --- |
+| 32 mm | 41,4 mm | 32 mm | 30 mm | 28 mm | 30 Stück |
+| 38 mm | 51,0 mm | 37 mm | 35 mm | 33 mm | 18 Stück |
+| 50 mm | 61,1 mm | 49,5 mm | 46 mm | 44 mm | 13 Stück |
+| 59 mm | 69,8 mm | 57,7 mm | 55 mm | 53 mm | 11 Stück |
+
+Eine weitere Größe braucht nur einen Eintrag in `SIZES`.
+
+## Stack
+
+| Bereich | Werkzeug |
+| --- | --- |
+| Backend | Python 3.12, Flask 3, gunicorn |
+| Frontend | Vanilla JavaScript (ES-Module), Fabric.js 6.9.1 vendored unter `static/vendor/`, kein Build-Schritt |
+| Projekt und Abhängigkeiten | uv (`pyproject.toml`, `uv.lock`) |
+| Qualität | pytest, ruff (Zeilenlänge 88), mypy strict |
+| Anleitung | shot-scraper erzeugt die Screenshots aus `docs/tutorial/shots.yml` |
+| Container | Multi-Stage-Dockerfile: uv im Builder, `python:3.12.16-slim-trixie` zur Laufzeit, User `app` statt root |
+| Hosting | fly.io, Region `fra`, 256 MB, Auto-Stop/-Start, Healthcheck `/healthz` |
+
+## Betrieb und Entwicklung
 
 ```bash
 uv sync
-uv run flask --app buttonmaker run
-```
+uv run flask --app buttonmaker run          # http://127.0.0.1:5000
 
-Dann <http://127.0.0.1:5000> öffnen.
-
-## Container
-
-```bash
-docker build -t buttonmaker .
-docker run --rm -p 8080:8080 buttonmaker
-```
-
-Multi-Stage-Build (uv im Builder, schlankes `python:3.12.16-slim-trixie` zur Laufzeit),
-läuft als User `app` mit gunicorn auf Port `$PORT` (Default 8080). Healthcheck: `/healthz`.
-
-## Deployment auf fly.io
-
-```bash
-fly launch --no-deploy --copy-config   # einmalig: App anlegen, Name ggf. ändern
-fly deploy
-```
-
-`fly.toml`: Region `fra`, 256 MB, Maschine stoppt bei Leerlauf und startet bei Bedarf.
-Der App-Name `buttonmaker` muss global frei sein, sonst in `fly.toml` ändern.
-Es werden keine Secrets benötigt.
-
-## Funktionsweise
-
-- Flask liefert nur die Seite und die Größentabelle (`/api/sizes`) aus.
-- Die Bearbeitung läuft komplett im Browser mit Fabric.js 6.9.1
-  (`static/vendor/fabric.min.js`); Bilder verlassen den Rechner nicht.
-- Die Arbeitsfläche entspricht der Papiereinlage; ein kreisförmiger `clipPath`
-  schneidet alles außerhalb ab. Der Export ist ein quadratisches PNG mit transparenten
-  Ecken, 300 dpi und gesetztem `pHYs`-Chunk, damit Druckprogramme die Größe in mm kennen.
-- Der A4-Bogen (`static/js/sheet.js`) probiert Raster und versetzte Wabenanordnung,
-  jeweils quer und hochkant, und nimmt die mit den meisten Kreisen (5 mm Rand, 2 mm
-  Abstand; 32 mm: 30, 38 mm: 18, 50 mm: 13, 59 mm: 11 Stück). Das PDF wird im Browser
-  geschrieben: das Motiv steckt einmal als verlustfreies 300-dpi-Bild drin und wird
-  pro Platz über einen Kreis-Clip platziert, dazu eine graue Haarlinie als Schnittkante.
-
-## Größen
-
-Maße aus den Badgematic-Datenblättern `Druckvorlagen-<n>-mm-Buttons.pdf`
-(`src/buttonmaker/sizes.py`):
-
-| Button | Papiereinlage | Außenkante | Max. Motiv | Sicherheitszone |
-|---|---|---|---|---|
-| 32 mm | 41,4 mm | 32 mm | 30 mm | 28 mm |
-| 38 mm | 51,0 mm | 37 mm | 35 mm | 33 mm |
-| 50 mm | 61,1 mm | 49,5 mm | 46 mm | 44 mm |
-| 59 mm | 69,8 mm | 57,7 mm | 55 mm | 53 mm |
-
-Weitere Größen: Eintrag in `SIZES` ergänzen.
-
-## Entwicklung
-
-```bash
 uv run pytest
 uv run ruff check && uv run ruff format --check
 uv run mypy src tests
 ```
+
+Container und Deployment (keine Secrets nötig):
+
+```bash
+docker build -t buttonmaker . && docker run --rm -p 8080:8080 buttonmaker
+fly deploy                                   # App-Name in fly.toml muss global frei sein
+```
+
+Screenshots der Anleitung nach Änderungen an der Oberfläche neu erzeugen. `shots.yml`
+startet dafür `docs/tutorial/serve.py` auf Port 5099, das vor jedem Bild ein
+Beispielmotiv setzt:
+
+```bash
+uvx shot-scraper install                     # einmalig
+uvx shot-scraper multi docs/tutorial/shots.yml --retina
+```
+
+## Lizenz
+
+[MIT](LICENSE). Fabric.js (`static/vendor/fabric.min.js`) steht ebenfalls unter MIT.

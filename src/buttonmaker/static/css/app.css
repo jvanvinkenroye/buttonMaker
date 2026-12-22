@@ -59,7 +59,6 @@ input[type="color"] { width: 2.6rem; height: 2.2rem; padding: 2px; }
   border-bottom: 1px solid var(--line);
 }
 .brand { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; margin-right: auto; }
-.brand .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); }
 .size-select { display: flex; align-items: center; gap: 0.5rem; color: var(--muted); }
 
 .layout {
@@ -81,9 +80,12 @@ input[type="color"] { width: 2.6rem; height: 2.2rem; padding: 2px; }
 
 .row { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
 .row > button, .row > select { flex: 1; }
+.row.wrap { flex-wrap: wrap; }
+.row.wrap > button { white-space: nowrap; }
 
 .slider { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.6rem; color: var(--muted); font-size: 0.9rem; }
 .slider input { flex: 1; accent-color: var(--accent); }
+.slider output { min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
 
 .hint { font-size: 0.8rem; color: var(--muted); margin: 0.5rem 0 0; }
 
@@ -215,6 +217,7 @@ input[type="color"] { width: 2.6rem; height: 2.2rem; padding: 2px; }
   font-weight: 600;
   text-align: center;
 }
+.test-notice span { font-weight: 400; margin-left: 0.4rem; }
 
 .help-link { color: var(--muted); font-weight: 600; text-decoration: none; }
 .help-link:hover { color: var(--accent); }

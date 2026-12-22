@@ -3,6 +3,8 @@ name = "buttonmaker"
 version = "0.1.0"
 description = "Browser-Editor fuer runde Button-Motive mit PNG-Export"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     { name = "Jan Vanvinkenroye", email = "jan@vanvinkenroye.de" }
 ]

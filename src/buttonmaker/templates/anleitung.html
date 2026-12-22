@@ -11,7 +11,7 @@
 <body class="doc">
   <div class="test-notice" role="note">Nur für Test-Zwecke, kein Produktivbetrieb!</div>
   <header class="topbar">
-    <div class="brand"><span class="dot"></span>Button-Designer</div>
+    <div class="brand">Button-Designer</div>
     <a class="button primary" href="{{ url_for('index') }}">Zum Editor</a>
   </header>
 
@@ -62,12 +62,19 @@
       <ol>
         <li>Auf <strong>Bild wählen</strong> tippen oder ein Bild auf die Arbeitsfläche ziehen.</li>
         <li>Das Bild füllt automatisch den ganzen Kreis bis zur Papiereinlage.</li>
-        <li>Zum Verschieben das Bild ziehen. Zum Zoomen das Mausrad, die Eckpunkte oder zwei Finger benutzen.</li>
-        <li><strong>Einpassen</strong> setzt das Bild wieder mittig und füllend, <strong>90° drehen</strong> dreht es.</li>
+        <li>Zum Verschieben das Bild ziehen. Die Größe stellst du am einfachsten mit dem Regler <strong>Größe</strong> ein; Mausrad, zwei Finger und jeder Anfasser am Bildrand gehen auch. Gezoomt wird immer gleichmäßig um die Bildmitte.</li>
+        <li><strong>Füllen</strong> setzt das Bild mittig und so groß, dass es die ganze Papiereinlage bedeckt. <strong>Ganz zeigen</strong> passt das ganze Bild in den roten Kreis „Max. Motiv“ – ideal für Vorlagen, die schon rund sind. <strong>90° drehen</strong> dreht es.</li>
       </ol>
       <figure>
         <img src="{{ url_for('static', filename='tutorial/02-bild.png') }}" alt="Editor mit eingefügtem Bild eines Sonnenuntergangs" loading="lazy">
       </figure>
+      <p class="tip">
+        Wo landet das Bild? Nirgends: Der Browser liest die Datei nur lokal ein, sie wird
+        nicht an den Server geschickt und weder dort noch im Browser dauerhaft gespeichert.
+        Auch PNG und PDF entstehen im Browser und landen in deinem Download-Ordner. Nach
+        dem Neuladen oder Schließen des Tabs ist die Gestaltung weg – deshalb vor dem
+        Schließen herunterladen.
+      </p>
     </section>
 
     <section id="text">
