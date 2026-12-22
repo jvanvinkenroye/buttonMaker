@@ -57,6 +57,8 @@ test("black and white, and reset", async ({ page }) => {
   await upload(page);
   let [r, g, b] = await centrePixel(page);
   expect(b - g).toBeGreaterThan(40); // the test image is bluish
+  await expect(page.locator("#grayscale")).toBeHidden(); // collapsed by default
+  await page.click(".adjust-box summary");
   await page.check("#grayscale");
   [r, g, b] = await centrePixel(page);
   expect(Math.max(r, g, b) - Math.min(r, g, b)).toBeLessThanOrEqual(2);
