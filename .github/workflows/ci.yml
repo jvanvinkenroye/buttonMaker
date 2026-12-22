@@ -19,6 +19,9 @@ jobs:
       - run: uv run ruff check
       - run: uv run ruff format --check
       - run: uv run mypy src tests
+      # JavaScript unit tests; the runner image ships with Node.
+      - run: node --test tests/js
+      - run: uv run playwright install --with-deps chromium
       - run: uv run pytest
 
   deploy:
