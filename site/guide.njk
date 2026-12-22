@@ -1,0 +1,10 @@
+---
+pagination:
+  data: site.languages
+  size: 1
+  alias: lang
+permalink: "/{{ lang }}/guide/"
+pageKind: guide
+---
+{%- set _ = translator(lang) -%}
+{%- include "guide_" + lang + ".njk" -%}

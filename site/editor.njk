@@ -1,0 +1,10 @@
+---
+pagination:
+  data: site.languages
+  size: 1
+  alias: lang
+permalink: "/{{ lang }}/"
+pageKind: editor
+---
+{%- set _ = translator(lang) -%}
+{%- include "editor.njk" -%}

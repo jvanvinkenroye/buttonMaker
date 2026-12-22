@@ -1,0 +1,27 @@
+{#- Shared frame for the guide; guide_en.html and guide_de.html fill in the content. -#}
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="{{ site.csp }}">
+  <meta name="referrer" content="no-referrer">
+  <title>{{ _('guide_title') }} - {{ _('brand') }}</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%23c8362d'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{{ asset_url('css/app.css') }}">
+  <link rel="stylesheet" href="{{ asset_url('css/guide.css') }}">
+</head>
+<body class="doc">
+  <div class="test-notice" role="note"><strong>{{ _('notice_test') }}</strong></div>
+  <header class="topbar">
+    <div class="brand">{{ _('brand') }}</div>
+    {% include "_lang_switch.njk" %}
+    <a class="button primary" href="/{{ lang }}/">{{ _('to_editor') }}</a>
+  </header>
+
+  <main class="tutorial">
+    {% block content %}{% endblock %}
+  </main>
+  <script src="{{ asset_url('js/lang.js') }}"></script>
+</body>
+</html>

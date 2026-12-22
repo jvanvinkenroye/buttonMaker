@@ -12,7 +12,7 @@ import {
   planSheets,
   sheetContent,
   sheetLayout,
-} from "../../src/buttonmaker/static/js/sheet.js";
+} from "../../site/static/js/sheet.js";
 
 // Paper insert diameters from sizes.py and the expected copies per A4 page.
 const SIZES = [

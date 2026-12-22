@@ -1,5 +1,0 @@
-<nav class="lang-switch" aria-label="{{ _('language') }}">
-  {%- for code in languages %}
-  <a href="?lang={{ code }}" hreflang="{{ code }}" lang="{{ code }}"{% if code == lang %} aria-current="true"{% endif %}>{{ code | upper }}</a>
-  {%- endfor %}
-</nav>
