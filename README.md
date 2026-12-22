@@ -1,5 +1,6 @@
 # Button-Designer
 
+[![CI](https://github.com/jvanvinkenroye/buttonMaker/actions/workflows/ci.yml/badge.svg)](https://github.com/jvanvinkenroye/buttonMaker/actions/workflows/ci.yml)
 ![Status](https://img.shields.io/badge/stand-nur_Test-yellow)
 ![Python](https://img.shields.io/badge/python-3.12-3776ab?logo=python&logoColor=white)
 ![Flask](https://img.shields.io/badge/flask-3-000000?logo=flask&logoColor=white)
@@ -10,6 +11,8 @@
 [![Lizenz: MIT](https://img.shields.io/badge/lizenz-MIT-green)](LICENSE)
 
 > **Hinweis:** Nur für Test-Zwecke, kein Produktivbetrieb!
+
+![Editor mit Foto, Bogentext oben und unten und runder Vorschau](src/buttonmaker/static/tutorial/04-bogentext.png)
 
 ## Zweck
 
@@ -112,7 +115,12 @@ uv run ruff check && uv run ruff format --check
 uv run mypy src tests
 ```
 
-Container und Deployment (keine Secrets nötig):
+Jeder Push auf `main` läuft durch GitHub Actions (`.github/workflows/ci.yml`): erst
+ruff, mypy und pytest, und nur wenn alles grün ist, `flyctl deploy`. Dafür braucht das
+Repo das Secret `FLY_API_TOKEN`, ein auf diese App beschränktes Deploy-Token
+(`fly tokens create deploy`).
+
+Container lokal und manuelles Deployment:
 
 ```bash
 docker build -t buttonmaker . && docker run --rm -p 8080:8080 buttonmaker
