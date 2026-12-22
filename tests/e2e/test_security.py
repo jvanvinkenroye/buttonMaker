@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from playwright.sync_api import Page
 
-from tests.e2e.conftest import upload
+from tests.e2e.conftest import upload, wait_ready, wait_until
 
 pytestmark = pytest.mark.e2e
 
@@ -20,7 +20,7 @@ document.addEventListener("securitypolicyviolation", (e) => {
 def test_no_csp_violations_in_editor(page: Page, base_url: str, photo: Path) -> None:
     page.add_init_script(COLLECT_VIOLATIONS)
     page.goto(f"{base_url}/?lang=en")
-    page.wait_for_function("window.buttonEditor")
+    wait_ready(page)
     upload(page, photo)
     page.check('input[name="text-shape"][value="top"]', force=True)
     page.fill("#text-value", "CSP CHECK")
@@ -29,7 +29,7 @@ def test_no_csp_violations_in_editor(page: Page, base_url: str, photo: Path) -> 
         with page.expect_download():
             page.click(selector)
     # The preview image is a data: URL that has to load under img-src.
-    page.wait_for_function("document.getElementById('preview').naturalWidth > 0")
+    wait_until(page, "document.getElementById('preview').naturalWidth > 0")
     assert page.evaluate("window.__cspViolations") == []
 
 

@@ -10,7 +10,7 @@ from playwright.sync_api import Browser, Page, expect
 from pypdf import PdfReader
 from pypdf.generic import DictionaryObject, NumberObject
 
-from tests.e2e.conftest import upload
+from tests.e2e.conftest import upload, wait_ready
 
 pytestmark = pytest.mark.e2e
 
@@ -106,7 +106,7 @@ def test_pinch_scales_and_rotates_selection(
     context = browser.new_context(has_touch=True)
     editor = context.new_page()
     editor.goto(f"{base_url}/?lang=en")
-    editor.wait_for_function("window.buttonEditor")
+    wait_ready(editor)
     # An image, because a tap on selected text makes Fabric start editing it.
     upload(editor, photo)
     result = editor.evaluate(

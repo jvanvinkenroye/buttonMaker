@@ -2,6 +2,7 @@
 
 import struct
 import threading
+import time
 import zlib
 from collections.abc import Iterator
 from pathlib import Path
@@ -49,13 +50,32 @@ def photo(tmp_path_factory: pytest.TempPathFactory) -> Path:
     return path
 
 
+def wait_until(page: Page, expression: str, timeout: float = 10.0) -> None:
+    """Polls a JavaScript expression until it is truthy.
+
+    page.wait_for_function compiles string predicates with eval in the page, which
+    the Content-Security-Policy blocks; page.evaluate goes through the DevTools
+    protocol and is not affected.
+    """
+    deadline = time.monotonic() + timeout
+    while not page.evaluate(expression):
+        if time.monotonic() > deadline:
+            raise TimeoutError(f"timed out waiting for {expression}")
+        time.sleep(0.05)
+
+
+def wait_ready(page: Page) -> None:
+    wait_until(page, "window.buttonEditor")
+
+
 @pytest.fixture
 def editor(page: Page, base_url: str) -> Page:
     page.goto(f"{base_url}/?lang=en")
-    page.wait_for_function("window.buttonEditor")
+    wait_ready(page)
     return page
 
 
-def upload(page: Page, path: Path) -> None:
+def upload(page: Page, path: Path, count: int = 1) -> None:
+    before = page.evaluate("window.buttonEditor.contentObjects().length")
     page.set_input_files("#upload", str(path))
-    page.wait_for_function("window.buttonEditor.contentObjects().length > 0")
+    wait_until(page, f"window.buttonEditor.contentObjects().length >= {before + count}")
