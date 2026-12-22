@@ -65,7 +65,7 @@ def wait_until(page: Page, expression: str, timeout: float = 10.0) -> None:
 
 
 def wait_ready(page: Page) -> None:
-    wait_until(page, "window.buttonEditor")
+    page.locator("html[data-ready]").wait_for(state="attached")
 
 
 @pytest.fixture

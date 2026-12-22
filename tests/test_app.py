@@ -131,8 +131,8 @@ def test_editor_offers_a4_sheet(client: FlaskClient) -> None:
 @pytest.mark.parametrize(
     ("lang", "editor_text", "guide_text"),
     [
-        ("en", "never uploaded", "not sent to the server"),
-        ("de", "nicht hochgeladen", "nicht an den Server"),
+        ("en", "only in this browser", "never sent to the server"),
+        ("de", "nur in diesem Browser", "nicht an den Server"),
     ],
 )
 def test_pages_explain_images_stay_local(

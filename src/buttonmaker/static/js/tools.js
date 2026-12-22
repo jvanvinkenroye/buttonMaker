@@ -1,4 +1,5 @@
 import { CURVE_DEFAULTS } from "./curved-text.js";
+import { imageIds, restore, serialize } from "./document.js";
 import { ButtonEditor, CANVAS_PX } from "./editor.js";
 import {
   EXPORT_DPI,
@@ -7,8 +8,11 @@ import {
   exportSheetPdf,
   previewDataUrl,
 } from "./export.js";
+import { History } from "./history.js";
 import { formatNumber, t } from "./i18n.js";
+import { ImageStore, prepareImage } from "./images.js";
 import { sheetLayout } from "./sheet.js";
+import { DesignStorage } from "./storage.js";
 
 const { FabricImage, IText } = window.fabric;
 
@@ -57,15 +61,13 @@ $("size").addEventListener("change", (e) => {
 
 // --- Image -----------------------------------------------------------------
 
+const images = new ImageStore();
+
 async function loadFile(file) {
   if (!file || !file.type.startsWith("image/")) return;
   // Blob URL instead of an upload: the image never leaves the browser.
-  const url = URL.createObjectURL(file);
-  try {
-    await editor.addImage(url);
-  } finally {
-    URL.revokeObjectURL(url);
-  }
+  const id = images.add(await prepareImage(file));
+  await editor.addImage(images.url(id), id);
 }
 
 $("upload").addEventListener("change", (e) => {
@@ -254,10 +256,7 @@ document.addEventListener("keydown", (e) => {
 // --- Canvas and export -----------------------------------------------------
 
 $("guides").addEventListener("change", (e) => editor.setGuidesVisible(e.target.checked));
-$("clear").addEventListener("click", () => {
-  editor.clear();
-  $("bg-color").value = "#ffffff";
-});
+$("clear").addEventListener("click", () => editor.clear());
 $("download").addEventListener("click", () => exportPng(editor));
 $("download-pdf").addEventListener("click", async (e) => {
   const button = e.currentTarget;
@@ -280,6 +279,115 @@ function fitCanvas() {
 }
 new ResizeObserver(fitCanvas).observe($("stage"));
 
-updateSizeInfo();
+// --- Document state: undo/redo and autosave --------------------------------
+
+const history = new History(50);
+const storage = await DesignStorage.open();
+let applying = false;
+
+// Controls that mirror document state rather than the selection.
+function syncDocumentControls() {
+  $("size").value = editor.size.key;
+  const bg = editor.canvas.backgroundColor;
+  if (bg) $("bg-color").value = bg;
+  updateSizeInfo();
+  $("undo").disabled = !history.canUndo;
+  $("redo").disabled = !history.canRedo;
+}
+
+let saveTimer = 0;
+let pendingSave = null;
+function saveNow() {
+  clearTimeout(saveTimer);
+  const doc = pendingSave;
+  pendingSave = null;
+  if (!doc) return Promise.resolve();
+  return storage.save(JSON.stringify(doc), imageIds(doc), images).catch((err) => {
+    console.warn("Could not save the design in this browser", err);
+  });
+}
+function scheduleSave(doc) {
+  if (!storage) return;
+  pendingSave = doc;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveNow, 400);
+}
+// Leaving the page (or switching apps on a phone) must not drop the last change.
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") saveNow();
+});
+
+// Fabric fires several events per user action (and one per slider step); recording
+// after a short pause gives one undo step per action.
+let recordTimer = 0;
+function record() {
+  clearTimeout(recordTimer);
+  recordTimer = setTimeout(() => {
+    const doc = serialize(editor);
+    history.push(JSON.stringify(doc));
+    scheduleSave(doc);
+    syncDocumentControls();
+  }, 250);
+}
+editor.onChange(() => {
+  if (!applying) record();
+});
+
+async function applySnapshot(snapshot) {
+  if (!snapshot) return;
+  clearTimeout(recordTimer);
+  applying = true;
+  try {
+    await restore(editor, JSON.parse(snapshot), images, sizeByKey);
+  } finally {
+    applying = false;
+  }
+  scheduleSave(JSON.parse(snapshot));
+  syncDocumentControls();
+}
+
+const undo = () => applySnapshot(history.undo());
+const redo = () => applySnapshot(history.redo());
+$("undo").addEventListener("click", undo);
+$("redo").addEventListener("click", redo);
+
+document.addEventListener("keydown", (e) => {
+  if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+  const key = e.key.toLowerCase();
+  const isUndo = key === "z" && !e.shiftKey;
+  const isRedo = (key === "z" && e.shiftKey) || (key === "y" && !e.shiftKey);
+  if (!isUndo && !isRedo) return;
+  // Text fields and text being edited on the canvas keep their own undo.
+  const tag = document.activeElement?.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+  if (activeText()?.isEditing) return;
+  e.preventDefault();
+  if (isUndo) undo();
+  else redo();
+});
+
+async function restoreSaved() {
+  const saved = await storage?.load().catch(() => null);
+  if (!saved) return;
+  for (const [id, blob] of saved.images) images.add(blob, id);
+  const doc = JSON.parse(saved.snapshot);
+  if (!doc.objects?.length) return;
+  applying = true;
+  try {
+    await restore(editor, doc, images, sizeByKey);
+  } finally {
+    applying = false;
+  }
+  const notice = $("restored");
+  notice.textContent = t("restored");
+  notice.hidden = false;
+  setTimeout(() => (notice.hidden = true), 6000);
+}
+
+await restoreSaved();
+history.push(JSON.stringify(serialize(editor)));
+syncDocumentControls();
 fitCanvas();
 schedulePreview();
+// Startup (including a restore) is done; browser tests wait for this.
+document.documentElement.dataset.ready = "true";

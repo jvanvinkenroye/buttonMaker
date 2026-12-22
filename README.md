@@ -33,7 +33,7 @@ An illustrated guide lives at `/guide`.
 ## Architecture
 
 All image editing happens in the browser. The server only delivers static files and
-the size table; uploaded images never leave the device and nothing is stored.
+the size table; uploaded images never leave the device; the last design is kept only in the browser's IndexedDB.
 
 ```
 Browser                                         Flask (gunicorn)
@@ -88,6 +88,9 @@ Key decisions:
 - **Caching without a bundler:** pages reference `/assets/<hash>/js/tools.js`. Relative
   module imports resolve inside the same versioned path, so every file can be cached for
   a year and a deploy with changed files simply yields new URLs.
+- **Document model instead of Fabric JSON:** `document.js` stores the design as small
+  plain data (images by id, curved text by its spec). Undo/redo keeps 50 such
+  snapshots; autosave writes the latest one plus each image blob once to IndexedDB.
 - **No build step:** plain ES modules and a vendored Fabric.js; translations come from
   the server as JSON instead of a client-side i18n framework.
 

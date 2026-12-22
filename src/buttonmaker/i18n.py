@@ -12,8 +12,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "brand": "Button Designer",
         "notice_test": "For testing only, not for production use!",
         "notice_privacy": (
-            "Your image stays on your device and is never uploaded or saved"
-            " – download before closing."
+            "Your image is never uploaded; your last design stays only in this browser."
         ),
         "language": "Language",
         "size": "Size",
@@ -22,6 +21,11 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "guide_title": "Guide",
         "to_editor": "Open editor",
         "clear": "Clear canvas",
+        "undo": "Undo",
+        "undo_title": "Undo (Ctrl+Z)",
+        "redo": "Redo",
+        "redo_title": "Redo (Ctrl+Shift+Z)",
+        "restored": "Your last design was restored from this browser.",
         "download_pdf": "A4 sheet (PDF)",
         "download_png": "Download PNG",
         "sec_image": "Image",
@@ -72,8 +76,8 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "brand": "Button-Designer",
         "notice_test": "Nur für Test-Zwecke, kein Produktivbetrieb!",
         "notice_privacy": (
-            "Dein Bild bleibt auf deinem Gerät, wird nicht hochgeladen und nicht"
-            " gespeichert – vor dem Schließen herunterladen."
+            "Dein Bild wird nicht hochgeladen; die letzte Gestaltung bleibt nur in"
+            " diesem Browser."
         ),
         "language": "Sprache",
         "size": "Größe",
@@ -82,6 +86,11 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "guide_title": "Anleitung",
         "to_editor": "Zum Editor",
         "clear": "Leinwand leeren",
+        "undo": "Rückgängig",
+        "undo_title": "Rückgängig (Strg+Z)",
+        "redo": "Wiederholen",
+        "redo_title": "Wiederholen (Strg+Umschalt+Z)",
+        "restored": "Deine letzte Gestaltung wurde aus diesem Browser wiederhergestellt.",
         "download_pdf": "A4-Bogen (PDF)",
         "download_png": "PNG herunterladen",
         "sec_image": "Bild",
@@ -136,6 +145,7 @@ CLIENT_KEYS: tuple[str, ...] = (
     "default_text",
     "export_info",
     "sheet_info",
+    "restored",
 )
 
 
