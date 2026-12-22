@@ -21,6 +21,14 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "guide_title": "Guide",
         "to_editor": "Open editor",
         "clear": "Clear canvas",
+        "warn_low_dpi": (
+            "Low image resolution ({dpi} dpi): the print may look blurry."
+            " Aim for at least {min} dpi, i.e. enlarge the image less."
+        ),
+        "warn_text_outside": (
+            "Text reaches beyond the safe zone (blue dotted line) and may end up"
+            " on the button edge."
+        ),
         "undo": "Undo",
         "undo_title": "Undo (Ctrl+Z)",
         "redo": "Redo",
@@ -86,6 +94,14 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "guide_title": "Anleitung",
         "to_editor": "Zum Editor",
         "clear": "Leinwand leeren",
+        "warn_low_dpi": (
+            "Geringe Bildauflösung ({dpi} dpi): Der Druck kann unscharf werden."
+            " Mindestens {min} dpi anstreben, also das Bild weniger vergrößern."
+        ),
+        "warn_text_outside": (
+            "Text ragt über die Sicherheitszone (blau gepunktet) hinaus und kann"
+            " auf der Button-Kante landen."
+        ),
         "undo": "Rückgängig",
         "undo_title": "Rückgängig (Strg+Z)",
         "redo": "Wiederholen",
@@ -146,6 +162,8 @@ CLIENT_KEYS: tuple[str, ...] = (
     "export_info",
     "sheet_info",
     "restored",
+    "warn_low_dpi",
+    "warn_text_outside",
 )
 
 

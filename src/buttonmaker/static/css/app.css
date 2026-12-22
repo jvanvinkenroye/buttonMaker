@@ -237,3 +237,16 @@ input[type="color"] { width: 2.6rem; height: 2.2rem; padding: 2px; }
 }
 .restored-notice[hidden] { display: none; }
 button:disabled { opacity: 0.45; cursor: default; }
+
+/* Print checks under the preview. */
+.warnings { list-style: none; margin: 0.75rem 0 0; padding: 0; display: grid; gap: 0.4rem; }
+.warnings li {
+  padding: 0.45rem 0.6rem;
+  border-left: 3px solid #d98a00;
+  background: #fff6e0;
+  color: #5c4200;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  text-align: left;
+  border-radius: 4px;
+}

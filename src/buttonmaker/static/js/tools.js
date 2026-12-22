@@ -13,6 +13,7 @@ import { formatNumber, t } from "./i18n.js";
 import { ImageStore, prepareImage } from "./images.js";
 import { sheetLayout } from "./sheet.js";
 import { DesignStorage } from "./storage.js";
+import { printWarnings } from "./warnings.js";
 
 const { FabricImage, IText } = window.fabric;
 
@@ -33,7 +34,18 @@ function schedulePreview() {
   requestAnimationFrame(() => {
     previewPending = false;
     $("preview").src = previewDataUrl(editor);
+    showWarnings();
   });
+}
+
+function showWarnings() {
+  const items = printWarnings(editor).map(({ key, params }) => {
+    const li = document.createElement("li");
+    li.textContent = t(key, params);
+    li.dataset.warning = key;
+    return li;
+  });
+  $("warnings").replaceChildren(...items);
 }
 
 function updateSizeInfo() {
