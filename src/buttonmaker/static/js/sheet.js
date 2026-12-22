@@ -1,14 +1,14 @@
-// A4-Bogen als PDF: mehrere Kopien des Motivs moeglichst dicht auf eine Seite setzen.
-// Das PDF wird im Browser geschrieben, damit Bilder den Rechner nicht verlassen.
+// A4 sheet as PDF: as many copies of the design as fit on one page.
+// The PDF is written in the browser so images never leave the device.
 
 export const A4_MM = { width: 210, height: 297 };
-// Rand, den die meisten Buero-Drucker nicht bedrucken koennen.
+// Margin most office printers cannot print on.
 export const SHEET_MARGIN_MM = 5;
-// Abstand zwischen den Schnittkreisen, damit Kreisschneider oder Schere Platz haben.
+// Gap between the cut circles, leaving room for a circle cutter or scissors.
 export const SHEET_GAP_MM = 2;
 
 const PT_PER_MM = 72 / 25.4;
-// Kontrollpunkt-Faktor fuer einen Viertelkreis als kubische Bezierkurve.
+// Control point factor for a quarter circle as a cubic Bezier curve.
 const KAPPA = 0.5522847498;
 
 function countAlong(length, diameter, pitch, offset = 0) {
@@ -16,8 +16,8 @@ function countAlong(length, diameter, pitch, offset = 0) {
   return free < 0 ? 0 : Math.floor(free / pitch + 1e-9) + 1;
 }
 
-// Reihen entlang `along`, gestapelt entlang `across`. Bei `hex` werden jede zweite
-// Reihe um eine halbe Teilung versetzt und die Reihen enger zusammengeschoben.
+// Rows along `along`, stacked along `across`. With `hex`, every second row is shifted
+// by half a pitch and the rows move closer together.
 function rowLayout(along, across, diameter, pitch, hex) {
   const rowPitch = hex ? (pitch * Math.sqrt(3)) / 2 : pitch;
   const rows = countAlong(across, diameter, rowPitch);
@@ -32,8 +32,8 @@ function rowLayout(along, across, diameter, pitch, hex) {
   return points;
 }
 
-// Probiert Raster und versetzte Anordnung in beiden Richtungen und nimmt die mit den
-// meisten Kreisen. Liefert Mittelpunkte in mm, Ursprung oben links auf dem Blatt.
+// Tries a grid and a staggered layout in both orientations and keeps the one with the
+// most circles. Returns centres in mm, origin at the top left of the page.
 export function sheetLayout(
   diameter,
   { page = A4_MM, margin = SHEET_MARGIN_MM, gap = SHEET_GAP_MM } = {},
@@ -50,7 +50,7 @@ export function sheetLayout(
   const best = candidates.reduce((a, b) => (b.length > a.length ? b : a));
   if (best.length === 0) return [];
 
-  // Gesamtblock auf der Seite zentrieren, damit der Rand ringsum gleich ist.
+  // Centre the whole block on the page so the margin is equal all round.
   const r = diameter / 2;
   const minX = Math.min(...best.map((p) => p.x)) - r;
   const maxX = Math.max(...best.map((p) => p.x)) + r;
@@ -81,11 +81,11 @@ export function sheetContent(points, diameterMm, pageHeightMm = A4_MM.height) {
   const ops = [];
   for (const p of points) {
     const cx = p.x * PT_PER_MM;
-    const cy = (pageHeightMm - p.y) * PT_PER_MM; // PDF zaehlt y von unten
+    const cy = (pageHeightMm - p.y) * PT_PER_MM; // PDF counts y from the bottom
     ops.push("q", circlePath(cx, cy, r), "W n");
     ops.push(`${d.toFixed(3)} 0 0 ${d.toFixed(3)} ${(cx - r).toFixed(3)} ${(cy - r).toFixed(3)} cm`);
     ops.push("/Im1 Do", "Q");
-    // Haarlinie als Schnittkante, sonst ist auf weissem Hintergrund kein Rand sichtbar.
+    // Hairline as cut edge, otherwise a white background shows no edge.
     ops.push("q 0.6 G 0.25 w", circlePath(cx, cy, r), "S Q");
   }
   return ops.join("\n");
@@ -122,7 +122,7 @@ export function buildPdf({ imageWidth, imageHeight, imageData, content, title })
     offset += bytes.length;
   };
 
-  // Die Binaer-Kommentarzeile signalisiert Werkzeugen, dass die Datei 8-Bit-Daten enthaelt.
+  // The binary comment line tells tools that the file contains 8-bit data.
   push("%PDF-1.4\n");
   push(new Uint8Array([0x25, 0xe2, 0xe3, 0xcf, 0xd3, 0x0a]));
   const xref = [];
@@ -149,8 +149,8 @@ export function buildPdf({ imageWidth, imageHeight, imageData, content, title })
   return new Blob(parts, { type: "application/pdf" });
 }
 
-// Motiv auf Weiss legen (Ecken ausserhalb des Kreises), Alphakanal verwerfen und
-// zlib-komprimieren, wie es FlateDecode erwartet.
+// Put the design on white (corners outside the circle), drop the alpha channel and
+// zlib-compress it, as FlateDecode expects.
 export async function canvasToFlateRgb(canvasEl) {
   const w = canvasEl.width;
   const h = canvasEl.height;

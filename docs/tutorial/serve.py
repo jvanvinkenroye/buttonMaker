@@ -1,6 +1,6 @@
-"""Startet die App fuer die Tutorial-Screenshots, zusaetzlich mit helper.js.
+"""Runs the app for the guide screenshots, plus helper.js.
 
-Wird von shots.yml ueber den server:-Eintrag gestartet.
+Started by the server: entry in shots.yml.
 """
 
 from pathlib import Path

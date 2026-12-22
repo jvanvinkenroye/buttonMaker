@@ -1,41 +1,41 @@
-# Screenshots fuer die Anleitung (/anleitung) erzeugen, aus dem Projektverzeichnis:
+# Screenshots for the guide (/guide) in both languages; run from the project root:
 #   uv sync && uvx shot-scraper multi docs/tutorial/shots.yml --retina
-# Jeder Eintrag laedt den Editor neu und stellt per helper.js einen Zustand her.
+# Every entry reloads the editor and sets up a state via helper.js.
 
-# Direkt das venv-Python starten: shot-scraper beendet nur den gestarteten Prozess,
-# bei `uv run` bliebe der Python-Kindprozess als verwaister Server zurueck.
+# Start the venv Python directly: shot-scraper only stops the process it started,
+# and with `uv run` the Python child would be left behind as an orphaned server.
 - server: .venv/bin/python docs/tutorial/serve.py
 
-- output: src/buttonmaker/static/tutorial/01-uebersicht.png
-  url: http://127.0.0.1:5099/
+- output: src/buttonmaker/static/tutorial/en/01-overview.png
+  url: http://127.0.0.1:5099/?lang=en
   width: 1280
   height: 820
   wait_for: window.buttonEditor
   javascript: import('/tutorial-helper.js').then((m) => m.step('start'))
 
-- output: src/buttonmaker/static/tutorial/02-bild.png
-  url: http://127.0.0.1:5099/
+- output: src/buttonmaker/static/tutorial/en/02-image.png
+  url: http://127.0.0.1:5099/?lang=en
   width: 1280
   height: 820
   wait_for: window.buttonEditor
   javascript: import('/tutorial-helper.js').then((m) => m.step('upload'))
 
-- output: src/buttonmaker/static/tutorial/03-text.png
-  url: http://127.0.0.1:5099/
+- output: src/buttonmaker/static/tutorial/en/03-text.png
+  url: http://127.0.0.1:5099/?lang=en
   width: 1280
   height: 820
   wait_for: window.buttonEditor
   javascript: import('/tutorial-helper.js').then((m) => m.step('text'))
 
-- output: src/buttonmaker/static/tutorial/04-bogentext.png
-  url: http://127.0.0.1:5099/
+- output: src/buttonmaker/static/tutorial/en/04-curved-text.png
+  url: http://127.0.0.1:5099/?lang=en
   width: 1280
   height: 820
   wait_for: window.buttonEditor
   javascript: import('/tutorial-helper.js').then((m) => m.step('curved'))
 
-- output: src/buttonmaker/static/tutorial/05-bogen-regler.png
-  url: http://127.0.0.1:5099/
+- output: src/buttonmaker/static/tutorial/en/05-curve-controls.png
+  url: http://127.0.0.1:5099/?lang=en
   width: 1280
   height: 820
   wait_for: window.buttonEditor
@@ -43,8 +43,8 @@
   selector: .panel section:nth-of-type(2)
   padding: 8
 
-- output: src/buttonmaker/static/tutorial/06-hintergrund.png
-  url: http://127.0.0.1:5099/
+- output: src/buttonmaker/static/tutorial/en/06-background.png
+  url: http://127.0.0.1:5099/?lang=en
   width: 1280
   height: 820
   wait_for: window.buttonEditor
@@ -52,8 +52,8 @@
   selector: .canvas-wrap
   padding: 16
 
-- output: src/buttonmaker/static/tutorial/07-groesse.png
-  url: http://127.0.0.1:5099/
+- output: src/buttonmaker/static/tutorial/en/07-size.png
+  url: http://127.0.0.1:5099/?lang=en
   width: 1280
   height: 820
   wait_for: window.buttonEditor
@@ -63,8 +63,8 @@
   - .legend
   padding: 12
 
-- output: src/buttonmaker/static/tutorial/08-vorschau.png
-  url: http://127.0.0.1:5099/
+- output: src/buttonmaker/static/tutorial/en/08-preview.png
+  url: http://127.0.0.1:5099/?lang=en
   width: 1280
   height: 820
   wait_for: window.buttonEditor
@@ -75,8 +75,84 @@
   - "#export-info"
   padding: 16
 
-- output: src/buttonmaker/static/tutorial/09-handy.png
-  url: http://127.0.0.1:5099/
+- output: src/buttonmaker/static/tutorial/en/09-phone.png
+  url: http://127.0.0.1:5099/?lang=en
+  width: 390
+  height: 844
+  wait_for: window.buttonEditor
+  javascript: import('/tutorial-helper.js').then((m) => m.step('curved'))
+
+- output: src/buttonmaker/static/tutorial/de/01-overview.png
+  url: http://127.0.0.1:5099/?lang=de
+  width: 1280
+  height: 820
+  wait_for: window.buttonEditor
+  javascript: import('/tutorial-helper.js').then((m) => m.step('start'))
+
+- output: src/buttonmaker/static/tutorial/de/02-image.png
+  url: http://127.0.0.1:5099/?lang=de
+  width: 1280
+  height: 820
+  wait_for: window.buttonEditor
+  javascript: import('/tutorial-helper.js').then((m) => m.step('upload'))
+
+- output: src/buttonmaker/static/tutorial/de/03-text.png
+  url: http://127.0.0.1:5099/?lang=de
+  width: 1280
+  height: 820
+  wait_for: window.buttonEditor
+  javascript: import('/tutorial-helper.js').then((m) => m.step('text'))
+
+- output: src/buttonmaker/static/tutorial/de/04-curved-text.png
+  url: http://127.0.0.1:5099/?lang=de
+  width: 1280
+  height: 820
+  wait_for: window.buttonEditor
+  javascript: import('/tutorial-helper.js').then((m) => m.step('curved'))
+
+- output: src/buttonmaker/static/tutorial/de/05-curve-controls.png
+  url: http://127.0.0.1:5099/?lang=de
+  width: 1280
+  height: 820
+  wait_for: window.buttonEditor
+  javascript: import('/tutorial-helper.js').then((m) => m.step('curved'))
+  selector: .panel section:nth-of-type(2)
+  padding: 8
+
+- output: src/buttonmaker/static/tutorial/de/06-background.png
+  url: http://127.0.0.1:5099/?lang=de
+  width: 1280
+  height: 820
+  wait_for: window.buttonEditor
+  javascript: import('/tutorial-helper.js').then((m) => m.step('background'))
+  selector: .canvas-wrap
+  padding: 16
+
+- output: src/buttonmaker/static/tutorial/de/07-size.png
+  url: http://127.0.0.1:5099/?lang=de
+  width: 1280
+  height: 820
+  wait_for: window.buttonEditor
+  javascript: import('/tutorial-helper.js').then((m) => m.step('size'))
+  selectors:
+  - .canvas-wrap
+  - .legend
+  padding: 12
+
+- output: src/buttonmaker/static/tutorial/de/08-preview.png
+  url: http://127.0.0.1:5099/?lang=de
+  width: 1280
+  height: 820
+  wait_for: window.buttonEditor
+  javascript: import('/tutorial-helper.js').then((m) => m.step('final'))
+  selectors:
+  - .preview .badge
+  - .preview-label
+  - "#export-info"
+  padding: 16
+
+- output: src/buttonmaker/static/tutorial/de/09-phone.png
+  url: http://127.0.0.1:5099/?lang=de
   width: 390
   height: 844
   wait_for: window.buttonEditor

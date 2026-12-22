@@ -1,7 +1,7 @@
 [project]
 name = "buttonmaker"
 version = "0.1.0"
-description = "Browser-Editor fuer runde Button-Motive mit PNG-Export"
+description = "Browser editor for round pin-back button designs with PNG and A4 PDF export"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

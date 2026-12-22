@@ -1,17 +1,17 @@
-// Text entlang eines Kreisbogens um die Buttonmitte.
-// Fabrics eingebautes "text on path" ist laut Doku unfertig (Bounding-Box, Editieren),
-// daher setzen wir jeden Buchstaben als eigenes Textobjekt in eine Gruppe.
+// Text along an arc around the button centre.
+// Fabric's built-in "text on path" is documented as unfinished (bounding box, editing),
+// so every character becomes its own text object inside a group.
 const { FabricText, Group } = window.fabric;
 
 export const CURVE_DEFAULTS = {
-  side: "top", // "top": Bogen oben, liest im Uhrzeigersinn; "bottom": Bogen unten
-  radiusPct: 100, // Prozent des Radius der Sicherheitszone
-  offsetDeg: 0, // Drehung um die Buttonmitte
-  spacing: 2, // zusaetzlicher Buchstabenabstand in px
+  side: "top", // "top": arc at the top, reads clockwise; "bottom": arc at the bottom
+  radiusPct: 100, // percent of the safe zone radius
+  offsetDeg: 0, // rotation around the button centre
+  spacing: 2, // extra letter spacing in px
 };
 
 // spec: { text, fontFamily, fill, fontSize, side, radiusPct, offsetDeg, spacing }
-// center: Mittelpunkt des Kreises in Canvas-Koordinaten, safeRadius: Radius in px
+// center: circle centre in canvas coordinates, safeRadius: radius in px
 export function buildCurvedText(spec, center, safeRadius) {
   const chars = [...spec.text].map(
     (ch) =>
@@ -25,8 +25,8 @@ export function buildCurvedText(spec, center, safeRadius) {
   );
   if (!chars.length) return null;
 
-  // Aussenkante der Schrift liegt auf dem gewaehlten Radius, damit "100 %" genau
-  // bis an die Sicherheitszone reicht; die Buchstabenmitte sitzt eine halbe Hoehe innen.
+  // The outer edge of the glyphs sits on the chosen radius, so "100 %" reaches exactly
+  // to the safe zone; the glyph centre sits half a height further in.
   const outer = (safeRadius * spec.radiusPct) / 100;
   const charHeight = Math.max(...chars.map((c) => c.height));
   const r = Math.max(outer - charHeight / 2, 1);
@@ -38,10 +38,10 @@ export function buildCurvedText(spec, center, safeRadius) {
 
   let run = -total / 2;
   chars.forEach((c, i) => {
-    const a = (run + c.width / 2) / r; // Bogenwinkel des Buchstabens, 0 = Mitte des Textes
+    const a = (run + c.width / 2) / r; // arc angle of the glyph, 0 = middle of the text
     run += advances[i];
-    // Oben: Winkel von 12 Uhr im Uhrzeigersinn, Buchstaben stehen nach aussen.
-    // Unten: Winkel von 6 Uhr gegen den Uhrzeigersinn, Buchstaben stehen nach innen.
+    // Top: angle from 12 o'clock clockwise, glyphs point outwards.
+    // Bottom: angle from 6 o'clock counter-clockwise, glyphs point inwards.
     const theta = top ? a + offset : Math.PI - a + offset;
     c.set({
       left: center.x + r * Math.sin(theta),
@@ -52,8 +52,8 @@ export function buildCurvedText(spec, center, safeRadius) {
 
   return new Group(chars, {
     curvedText: { ...spec },
-    // Bogentext wird ueber Seitenleiste und Ziehen (= Drehen um die Mitte) bedient;
-    // freies Verschieben/Skalieren wuerde ihn vom Kreis loesen.
+    // Curved text is controlled from the side panel and by dragging (= rotating around
+    // the centre); free moving or scaling would detach it from the circle.
     lockMovementX: true,
     lockMovementY: true,
     hasControls: false,

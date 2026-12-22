@@ -1,9 +1,9 @@
-// Fabric.js wird als UMD-Bundle geladen und haengt am globalen Objekt.
+// Fabric.js is loaded as a UMD bundle and lives on the global object.
 const { Canvas, Circle, Control, FabricImage, IText, Point, controlsUtils } = window.fabric;
 
 import { buildCurvedText } from "./curved-text.js";
 
-// Feste Pixelgroesse der Arbeitsflaeche; die echte Groesse in mm entsteht erst beim Export.
+// Fixed pixel size of the canvas; the real size in mm only comes in at export.
 export const CANVAS_PX = 520;
 const CENTER = CANVAS_PX / 2;
 
@@ -14,9 +14,9 @@ const GUIDE_STYLES = {
   safe: { stroke: "#2f7ad1", strokeDashArray: [2, 4] },
 };
 
-// Skaliert proportional um den Mittelpunkt, egal an welchem Anfasser gezogen wird.
-// Bei einem Bild, das die Papiereinlage fuellt, liegen die Ecken ausserhalb der
-// Arbeitsflaeche; so reicht jeder sichtbare Anfasser zum Zoomen.
+// Scales proportionally around the centre, whichever handle is dragged. When an image
+// fills the paper insert its corners lie outside the canvas, so any visible handle
+// has to be enough for zooming.
 function scaleFromCenter(eventData, transform, x, y) {
   const target = transform.target;
   const center = target.getCenterPoint();
@@ -60,7 +60,7 @@ export class ButtonEditor {
       backgroundColor: "#ffffff",
       targetFindTolerance: 6,
     });
-    // Alles ausserhalb der Papiereinlage wird abgeschnitten - in der Ansicht und im Export.
+    // Everything outside the paper insert is clipped, on screen and in the export.
     this.canvas.clipPath = new Circle({
       radius: CENTER,
       left: CENTER,
@@ -74,8 +74,8 @@ export class ButtonEditor {
     this.bindTouchGestures();
   }
 
-  // Anzeige an den verfuegbaren Platz anpassen (Handy); intern bleiben es CANVAS_PX,
-  // Fabric rechnet Zeigerkoordinaten bei cssOnly selbst um.
+  // Fit the display to the available space (phones); internally it stays CANVAS_PX,
+  // and Fabric converts pointer coordinates itself with cssOnly.
   fitTo(displayPx) {
     const px = `${Math.round(displayPx)}px`;
     this.canvas.setDimensions({ width: px, height: px }, { cssOnly: true });
@@ -106,12 +106,12 @@ export class ButtonEditor {
     for (const fn of this.listeners) fn(this);
   }
 
-  // Hilfslinien liegen als normale Objekte ganz oben, sind aber nicht anfassbar
-  // und werden beim Export herausgefiltert.
+  // Guides are ordinary objects on top, but cannot be grabbed and are filtered out
+  // of exports.
   buildGuides() {
     for (const g of this.guides) this.canvas.remove(g);
     this.guides = Object.entries(GUIDE_STYLES).map(([ring, style]) => {
-      // Der Papierring sitzt exakt auf der Clip-Kante; leicht einruecken, damit er sichtbar bleibt.
+      // The paper ring sits exactly on the clip edge; inset it slightly so it stays visible.
       const inset = ring === "paper" ? 1 : 0;
       return new Circle({
         ...style,
@@ -148,7 +148,7 @@ export class ButtonEditor {
     });
     this.canvas.on("object:removed", changed);
 
-    // Bogentext durch Ziehen um die Buttonmitte drehen.
+    // Dragging curved text rotates it around the button centre.
     let drag = null;
     const pointerAngle = (e) => {
       const p = this.canvas.getScenePoint(e);
@@ -174,7 +174,7 @@ export class ButtonEditor {
       this.emitChange();
     });
 
-    // Mausrad zoomt das ausgewaehlte Objekt um seinen Mittelpunkt, nicht die Ansicht.
+    // The mouse wheel zooms the selected object around its centre, not the view.
     this.canvas.on("mouse:wheel", (opt) => {
       const obj = this.canvas.getActiveObject();
       if (!obj) return;
@@ -190,7 +190,7 @@ export class ButtonEditor {
     });
   }
 
-  // Zwei Finger: ausgewaehltes Objekt zoomen und drehen (Fabric kennt keine Pinch-Gesten).
+  // Two fingers zoom and rotate the selected object (Fabric has no pinch gestures).
   bindTouchGestures() {
     const el = this.canvas.upperCanvasEl;
     const geometry = (touches) => {
@@ -205,13 +205,13 @@ export class ButtonEditor {
       (e) => {
         if (e.touches.length !== 2) return;
         e.preventDefault();
-        // Laufende Geste nicht neu erfassen, sonst wuerden die temporaeren Sperren
-        // als Originalzustand gespeichert.
+        // Do not restart a running gesture, or the temporary locks would be saved as
+        // the original state.
         if (this.pinch) return;
         const obj = this.canvas.getActiveObject();
         if (!obj) return;
-        // IText sperrt im Bearbeitungsmodus selbst die Bewegung und stellt die Sperren
-        // beim Verlassen wieder her; das wuerde mit unseren Sperren kollidieren.
+        // IText locks movement itself while editing and restores the locks when it
+        // exits; that would clash with our locks.
         if (obj.isEditing) obj.exitEditing();
         const g = geometry(e.touches);
         this.pinch = {
@@ -224,7 +224,7 @@ export class ButtonEditor {
           offsetDeg: obj.curvedText?.offsetDeg,
           locks: [obj.lockMovementX, obj.lockMovementY],
         };
-        // Waehrend der Geste soll der erste Finger das Objekt nicht verschieben.
+        // During the gesture the first finger must not move the object.
         obj.set({ lockMovementX: true, lockMovementY: true });
       },
       { passive: false },
@@ -280,14 +280,14 @@ export class ButtonEditor {
 
   setSize(newSize) {
     const old = this.size;
-    // Inhalte so mitskalieren, dass sie relativ zum Motivkreis gleich gross bleiben.
+    // Scale the content so it keeps its size relative to the motif circle.
     const factor =
       newSize.motif_mm / newSize.paper_mm / (old.motif_mm / old.paper_mm);
     this.canvas.discardActiveObject();
     this.size = newSize;
     for (const obj of this.contentObjects()) {
       if (ButtonEditor.isCurved(obj)) {
-        // Radius ist relativ zur Sicherheitszone gespeichert und passt sich selbst an.
+        // The radius is stored relative to the safe zone and adapts by itself.
         const { fontSize, spacing } = obj.curvedText;
         this.updateCurvedText(
           obj,
@@ -331,22 +331,21 @@ export class ButtonEditor {
     return img;
   }
 
-  // Bild fuellt die ganze Papiereinlage (wie CSS object-fit: cover), weil das Motiv laut
-  // Datenblatt bis zum Beschnitt auslaufen muss; sonst blitzt am Rand Hintergrund durch.
-  // Seitenlaengen so, wie das Bild nach 90-Grad-Drehungen auf der Flaeche liegt.
+  // Side lengths as the image lies on the canvas after 90-degree rotations.
   static imageBox(img) {
     const rotated = Math.round(img.angle / 90) % 2 !== 0;
     return rotated ? { w: img.height, h: img.width } : { w: img.width, h: img.height };
   }
 
-  // Skalierung, bei der das Bild die ganze Papiereinlage bedeckt.
+  // Scale at which the image covers the whole paper insert (like object-fit: cover);
+  // the data sheet wants the design to bleed to the cut, or the background shows.
   coverScale(img) {
     const { w, h } = ButtonEditor.imageBox(img);
     return CANVAS_PX / Math.min(w, h);
   }
 
-  // Skalierung, bei der das ganze Bild in den Kreis "Max. Motiv" passt; runde
-  // Vorlagen liegen dann genau auf dem sichtbaren Bereich.
+  // Scale at which the whole image fits the "max. motif" circle; round artwork then
+  // sits exactly on the visible area.
   containScale(img) {
     const { w, h } = ButtonEditor.imageBox(img);
     return (2 * this.radiusPx("motif")) / Math.max(w, h);
@@ -394,7 +393,7 @@ export class ButtonEditor {
     return group;
   }
 
-  // Ersetzt ein Objekt an derselben Ebenenposition (Bogentext wird immer neu gebaut).
+  // Replaces an object at the same layer position (curved text is always rebuilt).
   replaceObject(oldObj, newObj, select = true) {
     const index = this.canvas.getObjects().indexOf(oldObj);
     const wasActive = this.canvas.getActiveObject() === oldObj;
@@ -414,7 +413,7 @@ export class ButtonEditor {
     return next;
   }
 
-  // Wandelt zwischen geradem Text (IText) und Bogentext um.
+  // Converts between straight text (IText) and curved text.
   convertText(obj, curve) {
     if (curve && obj instanceof IText) {
       const spec = {
@@ -486,7 +485,7 @@ export class ButtonEditor {
     this.setBackground("#ffffff");
   }
 
-  // Rendert ohne Hilfslinien und Auswahlrahmen; optional nur einen Ausschnitt.
+  // Renders without guides and selection frame; optionally only a crop.
   render({ multiplier = 1, crop = null } = {}) {
     return this.canvas.toCanvasElement(multiplier, {
       ...(crop ?? {}),

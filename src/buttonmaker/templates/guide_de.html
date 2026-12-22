@@ -1,21 +1,6 @@
-<!DOCTYPE html>
-<html lang="de">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Anleitung - Button-Designer</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%23c8362d'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/anleitung.css') }}">
-</head>
-<body class="doc">
-  <div class="test-notice" role="note">Nur für Test-Zwecke, kein Produktivbetrieb!</div>
-  <header class="topbar">
-    <div class="brand">Button-Designer</div>
-    <a class="button primary" href="{{ url_for('index') }}">Zum Editor</a>
-  </header>
-
-  <main class="tutorial">
+{% extends "guide_base.html" %}
+{% from "_macros.html" import shot with context %}
+{% block content %}
     <h1>Anleitung</h1>
     <p class="lead">
       Schritt für Schritt vom Foto zum druckfertigen Button-Motiv. Alles passiert in deinem
@@ -24,26 +9,24 @@
 
     <nav class="toc" aria-label="Inhalt">
       <ol>
-        <li><a href="#ueberblick">Überblick</a></li>
-        <li><a href="#bild">Bild einfügen und einpassen</a></li>
+        <li><a href="#overview">Überblick</a></li>
+        <li><a href="#image">Bild einfügen und einpassen</a></li>
         <li><a href="#text">Text hinzufügen</a></li>
-        <li><a href="#bogen">Text im Bogen</a></li>
-        <li><a href="#hintergrund">Hintergrundfarbe</a></li>
-        <li><a href="#groesse">Button-Größe wählen</a></li>
+        <li><a href="#curved">Text im Bogen</a></li>
+        <li><a href="#background">Hintergrundfarbe</a></li>
+        <li><a href="#size">Button-Größe wählen</a></li>
         <li><a href="#export">Vorschau und Download</a></li>
-        <li><a href="#handy">Auf dem Handy</a></li>
+        <li><a href="#phone">Auf dem Handy</a></li>
       </ol>
     </nav>
 
-    <section id="ueberblick">
+    <section id="overview">
       <h2>1. Überblick</h2>
       <p>
         Links findest du die Werkzeuge, in der Mitte die Arbeitsfläche, rechts die Vorschau
         des fertigen Buttons. Oben wählst du die Button-Größe und lädst das Ergebnis herunter.
       </p>
-      <figure>
-        <img src="{{ url_for('static', filename='tutorial/01-uebersicht.png') }}" alt="Leerer Editor mit Werkzeugleiste, Arbeitsfläche und Vorschau" loading="lazy">
-      </figure>
+      <figure>{{ shot("01-overview", "Leerer Editor mit Werkzeugleiste, Arbeitsfläche und Vorschau") }}</figure>
       <h3>Die Hilfslinien</h3>
       <dl class="rings">
         <dt><i class="l-paper"></i>Papiereinlage</dt>
@@ -57,7 +40,7 @@
       </dl>
     </section>
 
-    <section id="bild">
+    <section id="image">
       <h2>2. Bild einfügen und einpassen</h2>
       <ol>
         <li>Auf <strong>Bild wählen</strong> tippen oder ein Bild auf die Arbeitsfläche ziehen.</li>
@@ -65,9 +48,7 @@
         <li>Zum Verschieben das Bild ziehen. Die Größe stellst du am einfachsten mit dem Regler <strong>Größe</strong> ein; Mausrad, zwei Finger und jeder Anfasser am Bildrand gehen auch. Gezoomt wird immer gleichmäßig um die Bildmitte.</li>
         <li><strong>Füllen</strong> setzt das Bild mittig und so groß, dass es die ganze Papiereinlage bedeckt. <strong>Ganz zeigen</strong> passt das ganze Bild in den roten Kreis „Max. Motiv“ – ideal für Vorlagen, die schon rund sind. <strong>90° drehen</strong> dreht es.</li>
       </ol>
-      <figure>
-        <img src="{{ url_for('static', filename='tutorial/02-bild.png') }}" alt="Editor mit eingefügtem Bild eines Sonnenuntergangs" loading="lazy">
-      </figure>
+      <figure>{{ shot("02-image", "Editor mit eingefügtem Bild eines Sonnenuntergangs") }}</figure>
       <p class="tip">
         Wo landet das Bild? Nirgends: Der Browser liest die Datei nur lokal ein, sie wird
         nicht an den Server geschickt und weder dort noch im Browser dauerhaft gespeichert.
@@ -85,12 +66,10 @@
         <li>Der Text erscheint in der Mitte und lässt sich verschieben, drehen und skalieren. Doppelklick bearbeitet ihn direkt.</li>
       </ol>
       <p class="tip">Solange ein Text ausgewählt ist, wirken Änderungen an Schrift, Farbe, Größe und Inhalt sofort auf ihn.</p>
-      <figure>
-        <img src="{{ url_for('static', filename='tutorial/03-text.png') }}" alt="Button mit dem Text Sommerfest in der Mitte" loading="lazy">
-      </figure>
+      <figure>{{ shot("03-text", "Button mit dem Text Sommerfest in der Mitte") }}</figure>
     </section>
 
-    <section id="bogen">
+    <section id="curved">
       <h2>4. Text im Bogen</h2>
       <ol>
         <li>Unter dem Größenregler <strong>Bogen oben</strong> oder <strong>Bogen unten</strong> wählen.</li>
@@ -100,36 +79,27 @@
       </ol>
       <p class="tip">Einen vorhandenen Text wandelst du um, indem du ihn auswählst und die Form umschaltest.</p>
       <div class="pair">
-        <figure>
-          <img src="{{ url_for('static', filename='tutorial/04-bogentext.png') }}" alt="Button mit Bogentext oben und unten" loading="lazy">
-        </figure>
-        <figure class="narrow">
-          <img src="{{ url_for('static', filename='tutorial/05-bogen-regler.png') }}" alt="Textbereich mit den Reglern Radius, Position und Abstand" loading="lazy">
-          <figcaption>Regler für Bogentext</figcaption>
-        </figure>
+        <figure>{{ shot("04-curved-text", "Button mit Bogentext oben und unten") }}</figure>
+        <figure class="narrow">{{ shot("05-curve-controls", "Textbereich mit den Reglern Radius, Position und Abstand", "Regler für Bogentext") }}</figure>
       </div>
     </section>
 
-    <section id="hintergrund">
+    <section id="background">
       <h2>5. Hintergrundfarbe</h2>
       <p>
         Unter <strong>Hintergrund</strong> eine Farbe wählen. Sie füllt alles, was nicht vom
         Bild bedeckt ist, bis zur Papiereinlage. <strong>Transparent</strong> entfernt sie wieder.
       </p>
-      <figure class="medium">
-        <img src="{{ url_for('static', filename='tutorial/06-hintergrund.png') }}" alt="Verkleinertes Bild auf dunkelblauem Hintergrund" loading="lazy">
-      </figure>
+      <figure class="medium">{{ shot("06-background", "Verkleinertes Bild auf dunkelblauem Hintergrund") }}</figure>
     </section>
 
-    <section id="groesse">
+    <section id="size">
       <h2>6. Button-Größe wählen</h2>
       <p>
         Oben unter <strong>Größe</strong> stehen 32, 38, 50 und 59 mm zur Wahl. Hilfslinien
         und Legende passen sich an, Bild und Text werden mitskaliert.
       </p>
-      <figure class="medium">
-        <img src="{{ url_for('static', filename='tutorial/07-groesse.png') }}" alt="Arbeitsfläche mit Legende für den 50-mm-Button" loading="lazy">
-      </figure>
+      <figure class="medium">{{ shot("07-size", "Arbeitsfläche mit Legende für den 50-mm-Button") }}</figure>
     </section>
 
     <section id="export">
@@ -139,9 +109,7 @@
         <strong>PNG herunterladen</strong> bekommst du ein quadratisches PNG mit 300 dpi:
         der Kreis in Größe der Papiereinlage, die Ecken transparent, ohne Hilfslinien.
       </p>
-      <figure class="small">
-        <img src="{{ url_for('static', filename='tutorial/08-vorschau.png') }}" alt="Runde Vorschau des Buttons mit Exportgröße" loading="lazy">
-      </figure>
+      <figure class="small">{{ shot("08-preview", "Runde Vorschau des Buttons mit Exportgröße") }}</figure>
       <p>
         <strong>A4-Bogen (PDF)</strong> setzt dein Motiv so oft wie möglich auf ein
         DIN-A4-Blatt, versetzt angeordnet wie Bienenwaben (bei 32 mm sind das 30 Stück).
@@ -151,19 +119,15 @@
       <p class="tip">Beim Drucken auf 100 % bzw. „Originalgröße“ achten, damit der Kreis genau die Größe der Papiereinlage hat.</p>
     </section>
 
-    <section id="handy">
+    <section id="phone">
       <h2>8. Auf dem Handy</h2>
       <p>
         Auf kleinen Bildschirmen steht die Arbeitsfläche oben, die Werkzeuge darunter.
         Mit einem Finger verschiebst du, mit zwei Fingern zoomst und drehst du das
         ausgewählte Objekt.
       </p>
-      <figure class="phone">
-        <img src="{{ url_for('static', filename='tutorial/09-handy.png') }}" alt="Editor in der Handy-Ansicht" loading="lazy">
-      </figure>
+      <figure class="phone">{{ shot("09-phone", "Editor in der Handy-Ansicht") }}</figure>
     </section>
 
     <p class="back"><a class="button primary" href="{{ url_for('index') }}">Jetzt ausprobieren</a></p>
-  </main>
-</body>
-</html>
+{% endblock %}

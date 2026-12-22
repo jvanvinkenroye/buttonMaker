@@ -1,110 +1,116 @@
-# Button-Designer
+# Button Designer
 
 [![CI](https://github.com/jvanvinkenroye/buttonMaker/actions/workflows/ci.yml/badge.svg)](https://github.com/jvanvinkenroye/buttonMaker/actions/workflows/ci.yml)
-![Status](https://img.shields.io/badge/stand-nur_Test-yellow)
+![Status](https://img.shields.io/badge/status-testing_only-yellow)
 ![Python](https://img.shields.io/badge/python-3.12-3776ab?logo=python&logoColor=white)
 ![Flask](https://img.shields.io/badge/flask-3-000000?logo=flask&logoColor=white)
 ![Fabric.js](https://img.shields.io/badge/fabric.js-6.9.1-e34f26)
 ![uv](https://img.shields.io/badge/uv-managed-de5fe9?logo=uv&logoColor=white)
 ![Ruff](https://img.shields.io/badge/code_style-ruff-d7ff64?logo=ruff&logoColor=black)
 ![mypy](https://img.shields.io/badge/mypy-strict-2a6db2)
-[![Lizenz: MIT](https://img.shields.io/badge/lizenz-MIT-green)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-> **Hinweis:** Nur für Test-Zwecke, kein Produktivbetrieb!
+> **Note:** For testing only, not for production use!
 
-![Editor mit Foto, Bogentext oben und unten und runder Vorschau](src/buttonmaker/static/tutorial/04-bogentext.png)
+![Editor with a photo, curved text at the top and bottom and a round preview](src/buttonmaker/static/tutorial/en/04-curved-text.png)
 
-## Zweck
+## Purpose
 
-Ein schlanker Ersatz für Online-Designer wie den von Badgematic: Wer Anstecker
-(Buttons) mit einer Buttonmaschine presst, braucht ein rundes Motiv in exakt der
-richtigen Größe, mit Beschnitt für den umgeklappten Rand. Der Button-Designer erledigt
-genau das und nicht mehr:
+A lean alternative to online designers such as Badgematic's: anyone pressing pin-back
+buttons with a button machine needs a round design in exactly the right size, with
+bleed for the folded edge. The Button Designer does exactly that and nothing more:
 
-- Bild hochladen, im Kreis verschieben, zoomen und drehen
-- Text gerade oder im Bogen oben/unten um die Mitte, dazu eine Hintergrundfarbe
-- Hilfslinien für Papiereinlage, Außenkante, maximales Motiv und Sicherheitszone
-- Download als druckfertiges PNG (300 dpi) oder als platzoptimierter DIN-A4-Bogen (PDF)
-- Bedienbar mit Maus und auf dem Handy (zwei Finger zoomen und drehen)
+- upload an image, move, zoom and rotate it inside the circle
+- straight text or text on an arc at the top/bottom, plus a background colour
+- guides for paper insert, outer edge, maximum motif and safe zone
+- download as a print-ready PNG (300 dpi) or as a space-optimised A4 sheet (PDF)
+- works with a mouse and on phones (two fingers zoom and rotate)
+- English and German UI (`?lang=en|de`, otherwise the browser language)
 
-Bewusst nicht enthalten: Benutzerkonten, Speichern von Entwürfen, Bestellung oder
-Bezahlung. Eine bebilderte Anleitung liegt unter `/anleitung`.
+Deliberately left out: user accounts, saving drafts on a server, ordering or payment.
+An illustrated guide lives at `/guide`.
 
-## Architektur
+## Architecture
 
-Die ganze Bildbearbeitung läuft im Browser. Der Server liefert nur statische Dateien
-und die Größentabelle aus; hochgeladene Bilder verlassen das Gerät nie, und nichts wird
-gespeichert.
+All image editing happens in the browser. The server only delivers static files and
+the size table; uploaded images never leave the device and nothing is stored.
 
 ```
 Browser                                         Flask (gunicorn)
 ┌────────────────────────────────────────┐      ┌──────────────────────────────┐
-│ tools.js        UI-Verdrahtung, Upload │ GET  │ /            Editor          │
-│ editor.js       Fabric-Canvas, Clip,   │◄─────│ /anleitung   Anleitung       │
-│                 Hilfslinien, Gesten    │      │ /api/sizes   Größen (JSON)   │
-│ curved-text.js  Bogentext              │      │ /healthz     Healthcheck     │
-│ export.js       PNG 300 dpi            │      │ /static/     JS, CSS, Bilder │
-│ sheet.js        A4-Layout + PDF-Writer │      └──────────────────────────────┘
+│ tools.js        UI wiring, upload      │ GET  │ /            editor          │
+│ editor.js       Fabric canvas, clip,   │◄─────│ /guide       guide (EN/DE)   │
+│                 guides, gestures       │      │ /api/sizes   sizes (JSON)    │
+│ curved-text.js  text on an arc         │      │ /healthz     health check    │
+│ export.js       PNG at 300 dpi         │      │ /static/     JS, CSS, images │
+│ sheet.js        A4 layout + PDF writer │      └──────────────────────────────┘
+│ i18n.js         UI strings from server │
 └────────────────────────────────────────┘
-        │ Bild per Blob-URL, nur lokal
+        │ image via blob URL, local only
         ▼
-   Download: PNG / PDF
+   download: PNG / PDF
 ```
 
 ### Server (`src/buttonmaker/`)
 
-| Datei | Aufgabe |
+| File | Role |
 | --- | --- |
-| `__init__.py` | `create_app()`, App-Factory |
-| `app.py` | Routen `/`, `/anleitung`, `/api/sizes`, `/healthz` |
-| `sizes.py` | `ButtonSize`-Tabelle: einzige Quelle für alle Maße |
-| `templates/` | `index.html` (Editor), `anleitung.html` |
+| `__init__.py` | `create_app()`, app factory |
+| `app.py` | routes `/`, `/guide`, `/api/sizes`, `/healthz`; `/anleitung` redirects to the German guide |
+| `i18n.py` | translation table (EN/DE) and locale selection: `?lang=` (kept in a cookie), then `Accept-Language`, default English |
+| `sizes.py` | `ButtonSize` table, the single source of all dimensions |
+| `templates/` | `index.html` (editor), `guide_base.html` with `guide_en.html` / `guide_de.html` |
 
 ### Client (`src/buttonmaker/static/js/`)
 
-| Modul | Aufgabe |
+| Module | Role |
 | --- | --- |
-| `editor.js` | `ButtonEditor`: Arbeitsfläche 520 px = Papiereinlage, kreisförmiger `clipPath`, Hilfslinien als nicht exportierte Objekte, Größenwechsel, Mausrad- und Pinch-Zoom, proportionales Skalieren um die Bildmitte |
-| `curved-text.js` | Bogentext: jedes Zeichen ein eigenes Textobjekt in einer Gruppe, auf dem Kreis um die Buttonmitte platziert |
-| `tools.js` | Bedienelemente, Upload und Drag-and-Drop, Live-Vorschau, responsive Skalierung |
-| `export.js` | PNG-Export in 300 dpi; der `pHYs`-Chunk wird von Hand gesetzt, damit Druckprogramme die Größe in mm kennen |
-| `sheet.js` | A4-Bogen: probiert Raster und versetzte Wabenanordnung quer und hochkant und nimmt die mit den meisten Kreisen (5 mm Rand, 2 mm Abstand). Schreibt das PDF selbst: Motiv einmal als verlustfreies 300-dpi-Bild, je Platz über einen Kreis-Clip gesetzt, dazu eine Schnittlinie |
+| `editor.js` | `ButtonEditor`: 520 px canvas = paper insert, circular `clipPath`, guides as non-exported objects, size changes, wheel and pinch zoom, proportional scaling around the image centre |
+| `curved-text.js` | curved text: each character is its own text object in a group, placed on the circle around the button centre |
+| `tools.js` | controls, upload and drag and drop, live preview, responsive scaling |
+| `export.js` | PNG export at 300 dpi; the `pHYs` chunk is written by hand so print programs know the size in mm |
+| `sheet.js` | A4 sheet: tries a grid and a staggered honeycomb layout in both orientations and keeps the one with the most circles (5 mm margin, 2 mm gap). Writes the PDF itself: the design once as a lossless 300 dpi image, placed per slot through a circular clip, plus a cut line |
+| `i18n.js` | `t(key, params)` and number formatting for strings the server renders into the page |
 
-Die wichtigsten Entscheidungen:
+Key decisions:
 
-- **Kein Server-Upload:** Datenschutz und Einfachheit. Der Server bleibt zustandslos, und
-  die fly.io-Maschine kann im Leerlauf schlafen.
-- **Arbeitsfläche = Papiereinlage:** Was auf dem Canvas liegt, ist exakt das Druckbild.
-  Der Export rechnet nur mit einem Multiplikator auf 300 dpi hoch.
-- **PDF ohne Bibliothek:** Ein Bogen braucht nur ein Bild, Kreis-Clips und Linien. Dafür
-  reichen gut 100 Zeilen statt einer zusätzlichen Abhängigkeit im Browser.
+- **No server upload:** privacy and simplicity. The server stays stateless and the
+  fly.io machine can sleep when idle.
+- **Canvas = paper insert:** what is on the canvas is exactly the printed image. The
+  export only scales it to 300 dpi with a multiplier.
+- **PDF without a library:** a sheet needs one image, circular clips and lines. A little
+  over 100 lines do that instead of another dependency in the browser.
+- **No build step:** plain ES modules and a vendored Fabric.js; translations come from
+  the server as JSON instead of a client-side i18n framework.
 
-### Maße
+### Dimensions
 
+From the Badgematic data sheets `Druckvorlagen-<n>-mm-Buttons.pdf`, kept in
 `sizes.py`:
 
-| Button | Papiereinlage | Außenkante | Max. Motiv | Sicherheitszone | A4-Bogen |
+| Button | Paper insert | Outer edge | Max. motif | Safe zone | A4 sheet |
 | --- | --- | --- | --- | --- | --- |
-| 32 mm | 41,4 mm | 32 mm | 30 mm | 28 mm | 30 Stück |
-| 38 mm | 51,0 mm | 37 mm | 35 mm | 33 mm | 18 Stück |
-| 50 mm | 61,1 mm | 49,5 mm | 46 mm | 44 mm | 13 Stück |
-| 59 mm | 69,8 mm | 57,7 mm | 55 mm | 53 mm | 11 Stück |
+| 32 mm | 41.4 mm | 32 mm | 30 mm | 28 mm | 30 |
+| 38 mm | 51.0 mm | 37 mm | 35 mm | 33 mm | 18 |
+| 50 mm | 61.1 mm | 49.5 mm | 46 mm | 44 mm | 13 |
+| 59 mm | 69.8 mm | 57.7 mm | 55 mm | 53 mm | 11 |
 
-Eine weitere Größe braucht nur einen Eintrag in `SIZES`.
+Another size only needs an entry in `SIZES`.
 
 ## Stack
 
-| Bereich | Werkzeug |
+| Area | Tool |
 | --- | --- |
 | Backend | Python 3.12, Flask 3, gunicorn |
-| Frontend | Vanilla JavaScript (ES-Module), Fabric.js 6.9.1 vendored unter `static/vendor/`, kein Build-Schritt |
-| Projekt und Abhängigkeiten | uv (`pyproject.toml`, `uv.lock`) |
-| Qualität | pytest, ruff (Zeilenlänge 88), mypy strict |
-| Anleitung | shot-scraper erzeugt die Screenshots aus `docs/tutorial/shots.yml` |
-| Container | Multi-Stage-Dockerfile: uv im Builder, `python:3.12.16-slim-trixie` zur Laufzeit, User `app` statt root |
-| Hosting | fly.io, Region `fra`, 256 MB, Auto-Stop/-Start, Healthcheck `/healthz` |
+| Frontend | vanilla JavaScript (ES modules), Fabric.js 6.9.1 vendored in `static/vendor/`, no build step |
+| Project and dependencies | uv (`pyproject.toml`, `uv.lock`) |
+| Quality | pytest, ruff (line length 88), mypy strict |
+| Guide | shot-scraper generates the screenshots from `docs/tutorial/shots.yml` |
+| Container | multi-stage Dockerfile: uv in the builder, `python:3.12.16-slim-trixie` at runtime, user `app` instead of root |
+| Hosting | fly.io, region `fra`, 256 MB, auto stop/start, health check `/healthz` |
+| CI/CD | GitHub Actions pinned to commit SHAs, Dependabot |
 
-## Betrieb und Entwicklung
+## Running and development
 
 ```bash
 uv sync
@@ -115,27 +121,26 @@ uv run ruff check && uv run ruff format --check
 uv run mypy src tests
 ```
 
-Jeder Push auf `main` läuft durch GitHub Actions (`.github/workflows/ci.yml`): erst
-ruff, mypy und pytest, und nur wenn alles grün ist, `flyctl deploy`. Dafür braucht das
-Repo das Secret `FLY_API_TOKEN`, ein auf diese App beschränktes Deploy-Token
+Every push to `main` runs through GitHub Actions (`.github/workflows/ci.yml`): first
+ruff, mypy and pytest, and only if everything passes, `flyctl deploy`. This needs the
+repository secret `FLY_API_TOKEN`, a deploy token limited to this app
 (`fly tokens create deploy`).
 
-Container lokal und manuelles Deployment:
+Local container and manual deployment:
 
 ```bash
 docker build -t buttonmaker . && docker run --rm -p 8080:8080 buttonmaker
-fly deploy                                   # App-Name in fly.toml muss global frei sein
+fly deploy                                   # the app name in fly.toml must be free
 ```
 
-Screenshots der Anleitung nach Änderungen an der Oberfläche neu erzeugen. `shots.yml`
-startet dafür `docs/tutorial/serve.py` auf Port 5099, das vor jedem Bild ein
-Beispielmotiv setzt:
+Regenerate the guide screenshots (both languages) after UI changes. `shots.yml` starts
+`docs/tutorial/serve.py` on port 5099, which sets up a demo design before each shot:
 
 ```bash
-uvx shot-scraper install                     # einmalig
+uvx shot-scraper install                     # once
 uvx shot-scraper multi docs/tutorial/shots.yml --retina
 ```
 
-## Lizenz
+## License
 
-[MIT](LICENSE). Fabric.js (`static/vendor/fabric.min.js`) steht ebenfalls unter MIT.
+[MIT](LICENSE). Fabric.js (`static/vendor/fabric.min.js`) is MIT licensed as well.

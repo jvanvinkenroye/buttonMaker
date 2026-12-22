@@ -4,6 +4,7 @@ import pytest
 from flask.testing import FlaskClient
 
 from buttonmaker import create_app
+from buttonmaker.i18n import CLIENT_KEYS, LANGUAGES, TRANSLATIONS
 from buttonmaker.sizes import DEFAULT_SIZE, SIZES
 
 
@@ -42,18 +43,80 @@ def test_healthz(client: FlaskClient) -> None:
     assert resp.get_json() == {"status": "ok"}
 
 
-def test_anleitung_links_existing_screenshots(client: FlaskClient) -> None:
-    resp = client.get("/anleitung")
+# --- Languages ---------------------------------------------------------------
+
+
+def test_translations_have_identical_keys() -> None:
+    keys = {lang: set(table) for lang, table in TRANSLATIONS.items()}
+    assert set(keys) == set(LANGUAGES)
+    assert keys["en"] == keys["de"]
+    assert set(CLIENT_KEYS) <= keys["en"]
+
+
+def test_english_is_the_default(client: FlaskClient) -> None:
+    html = client.get("/").get_data(as_text=True)
+    assert '<html lang="en">' in html
+    assert "Download PNG" in html
+
+
+def test_accept_language_selects_german(client: FlaskClient) -> None:
+    html = client.get("/", headers={"Accept-Language": "de-DE,de;q=0.9"}).get_data(
+        as_text=True
+    )
+    assert '<html lang="de">' in html
+    assert "PNG herunterladen" in html
+
+
+def test_query_wins_and_is_remembered(client: FlaskClient) -> None:
+    resp = client.get("/?lang=de", headers={"Accept-Language": "en"})
+    assert '<html lang="de">' in resp.get_data(as_text=True)
+    assert "lang=de" in resp.headers["Set-Cookie"]
+    # The cookie now overrides the browser preference.
+    again = client.get("/", headers={"Accept-Language": "en"})
+    assert '<html lang="de">' in again.get_data(as_text=True)
+
+
+def test_unknown_language_falls_back(client: FlaskClient) -> None:
+    resp = client.get("/?lang=xx")
+    assert '<html lang="en">' in resp.get_data(as_text=True)
+    assert "Set-Cookie" not in resp.headers
+
+
+def test_html_varies_by_language(client: FlaskClient) -> None:
+    vary = client.get("/").headers["Vary"]
+    assert "Accept-Language" in vary and "Cookie" in vary
+
+
+def test_client_strings_are_embedded(client: FlaskClient) -> None:
+    html = client.get("/?lang=de").get_data(as_text=True)
+    assert '<script type="application/json" id="i18n">' in html
+    assert "A4-Bogen: {n} Buttons" in html
+
+
+# --- Guide -------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("lang", LANGUAGES)
+def test_guide_links_existing_screenshots(client: FlaskClient, lang: str) -> None:
+    resp = client.get(f"/guide?lang={lang}")
     assert resp.status_code == 200
     html = resp.get_data(as_text=True)
+    assert f'<html lang="{lang}">' in html
     images = re.findall(r'src="(/static/tutorial/[^"]+)"', html)
     assert len(images) == 9
     for src in images:
+        assert f"/tutorial/{lang}/" in src
         assert client.get(src).status_code == 200, src
 
 
-def test_editor_links_anleitung(client: FlaskClient) -> None:
-    assert b'href="/anleitung"' in client.get("/").data
+def test_old_german_guide_url_redirects(client: FlaskClient) -> None:
+    resp = client.get("/anleitung")
+    assert resp.status_code == 301
+    assert resp.headers["Location"].endswith("/guide?lang=de")
+
+
+def test_editor_links_guide(client: FlaskClient) -> None:
+    assert b'href="/guide"' in client.get("/").data
 
 
 def test_editor_offers_a4_sheet(client: FlaskClient) -> None:
@@ -62,6 +125,15 @@ def test_editor_offers_a4_sheet(client: FlaskClient) -> None:
     assert client.get("/static/js/sheet.js").status_code == 200
 
 
-def test_pages_explain_images_stay_local(client: FlaskClient) -> None:
-    assert b"nicht hochgeladen" in client.get("/").data
-    assert b"nicht an den Server" in client.get("/anleitung").data
+@pytest.mark.parametrize(
+    ("lang", "editor_text", "guide_text"),
+    [
+        ("en", "never uploaded", "not sent to the server"),
+        ("de", "nicht hochgeladen", "nicht an den Server"),
+    ],
+)
+def test_pages_explain_images_stay_local(
+    client: FlaskClient, lang: str, editor_text: str, guide_text: str
+) -> None:
+    assert editor_text in client.get(f"/?lang={lang}").get_data(as_text=True)
+    assert guide_text in client.get(f"/guide?lang={lang}").get_data(as_text=True)

@@ -1,4 +1,4 @@
-"""Button-Groessen nach den Badgematic-Datenblaettern (Druckvorlagen-<n>-mm-Buttons.pdf)."""
+"""Button sizes from the Badgematic data sheets (Druckvorlagen-<n>-mm-Buttons.pdf)."""
 
 from dataclasses import asdict, dataclass
 
@@ -6,14 +6,13 @@ from dataclasses import asdict, dataclass
 @dataclass(frozen=True)
 class ButtonSize:
     key: str
-    label: str
-    # Papiereinlage: Hintergrund muss bis hierhin auslaufen, wird umgeklappt.
+    # Paper insert: the background has to reach this far, it is folded around the edge.
     paper_mm: float
-    # Aussendurchmesser des fertigen Buttons.
+    # Outer diameter of the finished button.
     outer_mm: float
-    # Groesster sichtbarer Motivbereich auf der Front.
+    # Largest area visible on the front.
     motif_mm: float
-    # Sicherheitszone fuer Text am Rand und runde Motive.
+    # Safe zone for text near the edge and for round motifs.
     safe_mm: float
 
     def to_dict(self) -> dict[str, float | str]:
@@ -21,10 +20,10 @@ class ButtonSize:
 
 
 SIZES: tuple[ButtonSize, ...] = (
-    ButtonSize("32", "32 mm Button", 41.4, 32.0, 30.0, 28.0),
-    ButtonSize("38", "38 mm Button", 51.0, 37.0, 35.0, 33.0),
-    ButtonSize("50", "50 mm Button", 61.1, 49.5, 46.0, 44.0),
-    ButtonSize("59", "59 mm Button", 69.8, 57.7, 55.0, 53.0),
+    ButtonSize("32", 41.4, 32.0, 30.0, 28.0),
+    ButtonSize("38", 51.0, 37.0, 35.0, 33.0),
+    ButtonSize("50", 61.1, 49.5, 46.0, 44.0),
+    ButtonSize("59", 69.8, 57.7, 55.0, 53.0),
 )
 
 DEFAULT_SIZE = "32"
