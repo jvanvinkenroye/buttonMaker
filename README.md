@@ -104,7 +104,7 @@ Another size only needs an entry in `SIZES`.
 | Backend | Python 3.12, Flask 3, gunicorn |
 | Frontend | vanilla JavaScript (ES modules), Fabric.js 6.9.1 vendored in `static/vendor/`, no build step |
 | Project and dependencies | uv (`pyproject.toml`, `uv.lock`) |
-| Quality | pytest, ruff (line length 88), mypy strict |
+| Quality | pytest, pytest-playwright (end-to-end), `node --test`, ruff (line length 88), mypy strict |
 | Guide | shot-scraper generates the screenshots from `docs/tutorial/shots.yml` |
 | Container | multi-stage Dockerfile: uv in the builder, `python:3.12.16-slim-trixie` at runtime, user `app` instead of root |
 | Hosting | fly.io, region `fra`, 256 MB, auto stop/start, health check `/healthz` |
@@ -116,10 +116,17 @@ Another size only needs an entry in `SIZES`.
 uv sync
 uv run flask --app buttonmaker run          # http://127.0.0.1:5000
 
-uv run pytest
+uv run playwright install chromium         # once, for the browser tests
+uv run pytest                               # unit tests and end-to-end tests
+node --test tests/js                        # JavaScript unit tests (sheet layout, PDF)
 uv run ruff check && uv run ruff format --check
 uv run mypy src tests
 ```
+
+The end-to-end tests (`tests/e2e/`, marker `e2e`) start the app on a free port and
+drive Chromium through pytest-playwright: PNG size and dpi, PDF page size and image
+resolution, curved text, pinch gesture, language switch. Skip them with
+`uv run pytest -m "not e2e"`.
 
 Every push to `main` runs through GitHub Actions (`.github/workflows/ci.yml`): first
 ruff, mypy and pytest, and only if everything passes, `flyctl deploy`. This needs the

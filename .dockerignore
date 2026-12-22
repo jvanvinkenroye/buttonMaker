@@ -13,3 +13,4 @@ Dockerfile
 fly.toml
 .env
 .env.*
+package.json

@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "description": "Only for the JavaScript unit tests; the app itself has no Node build.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/js"
+  }
+}
