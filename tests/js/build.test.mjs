@@ -9,7 +9,7 @@ import { test } from "node:test";
 import { CLIENT_KEYS } from "../../eleventy.config.js";
 
 const DIST = "dist";
-const PREFIX = "/buttonMaker/";
+const PREFIX = "/";
 const LANGUAGES = ["en", "de"];
 
 const read = (path) => readFileSync(join(DIST, path), "utf8");
@@ -78,7 +78,7 @@ test("assets are served under a single content version", () => {
   const versions = new Set();
   for (const file of htmlFiles()) {
     for (const url of urlsIn(readFileSync(file, "utf8"))) {
-      const m = url.match(/^\/buttonMaker\/assets\/([0-9a-f]{12})\//);
+      const m = url.match(/^\/assets\/([0-9a-f]{12})\//);
       if (m) versions.add(m[1]);
     }
   }

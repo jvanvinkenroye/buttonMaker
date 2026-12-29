@@ -108,12 +108,12 @@ test("language switch translates client strings and is remembered", async ({ pag
   await openEditor(page);
   await expect(page.locator("#sheet-info")).toHaveText("A4 sheet: 30 buttons");
   await page.click('.lang-switch a[hreflang="de"]');
-  await expect(page).toHaveURL(/\/buttonMaker\/de\/$/);
+  await expect(page).toHaveURL(/:\d+\/de\/$/);
   await expect(page.locator("#sheet-info")).toHaveText("A4-Bogen: 30 Buttons");
   await expect(page.locator(".legend")).toContainText("41,4 mm");
   // The entry page now goes to German, whatever the browser prefers.
   await page.goto("");
-  await expect(page).toHaveURL(/\/buttonMaker\/de\/$/);
+  await expect(page).toHaveURL(/:\d+\/de\/$/);
 });
 
 for (const [locale, lang] of [
@@ -125,7 +125,7 @@ for (const [locale, lang] of [
     const context = await browser.newContext({ locale });
     const page = await context.newPage();
     await page.goto("");
-    await expect(page).toHaveURL(new RegExp(`/buttonMaker/${lang}/$`));
+    await expect(page).toHaveURL(new RegExp(`:\\d+/${lang}/$`));
     await waitReady(page);
     await context.close();
   });
