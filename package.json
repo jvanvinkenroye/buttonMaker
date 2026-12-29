@@ -11,7 +11,7 @@
     "shots": "npm run build && node docs/tutorial/shots.mjs && npm run build"
   },
   "devDependencies": {
-    "@11ty/eleventy": "^3.1.8",
+    "@11ty/eleventy": "^3.2.0",
     "@playwright/test": "^1.66.1",
     "pdf-lib": "^1.17.1"
   }
