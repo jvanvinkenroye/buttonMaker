@@ -11,13 +11,13 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   reporter: process.env.CI ? "github" : "list",
   use: {
-    baseURL: `http://127.0.0.1:${PORT}/buttonMaker/`,
+    baseURL: `http://127.0.0.1:${PORT}/`,
     ...devices["Desktop Chrome"],
     viewport: { width: 1280, height: 820 },
   },
   webServer: {
     command: `node scripts/serve.mjs ${PORT}`,
-    url: `http://127.0.0.1:${PORT}/buttonMaker/`,
+    url: `http://127.0.0.1:${PORT}/`,
     reuseExistingServer: !process.env.CI,
   },
 });

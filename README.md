@@ -128,7 +128,7 @@ Another size only needs an entry in `sizes.json`.
 | Build | Eleventy 3 with Nunjucks templates, output in `dist/` |
 | Quality | `node --test` (layout, PDF writer, build checks), Playwright Test (browser tests against `dist/`) |
 | Guide | `docs/tutorial/shots.mjs` (Playwright) generates the screenshots |
-| Hosting | GitHub Pages under `/buttonMaker/` |
+| Hosting | GitHub Pages at the custom domain https://button.tueftelei.de/ |
 | CI/CD | GitHub Actions pinned to commit SHAs, Dependabot for actions and npm |
 
 ## Running and development
@@ -137,16 +137,16 @@ Node 24 or newer:
 
 ```bash
 npm ci
-npm run serve          # build, then http://127.0.0.1:5180/buttonMaker/
+npm run serve          # build, then http://127.0.0.1:5180/
 npm test               # build, unit tests and checks of the build
 npx playwright install chromium   # once
 npm run test:e2e       # build, browser tests (Chromium)
 npm run shots          # regenerate the guide screenshots in both languages
 ```
 
-`scripts/serve.mjs` serves `dist/` like GitHub Pages: under the `/buttonMaker/` prefix,
-with redirects for directories without a trailing slash. For a host without that
-prefix, build with `npx eleventy --pathprefix=/`.
+`scripts/serve.mjs` serves `dist/` like GitHub Pages: at the root of the host,
+with redirects for directories without a trailing slash. For a host that serves it below the
+root, build with `npx eleventy --pathprefix=/subpath/`.
 
 Every push to `main` runs through GitHub Actions (`.github/workflows/ci.yml`): build,
 unit tests and browser tests, and only if everything passes, the deploy to GitHub

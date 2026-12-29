@@ -75,6 +75,7 @@ export const config = {
   dir: { input: "site", includes: "_includes", data: "_data", output: "dist" },
   templateFormats: ["njk"],
   htmlTemplateEngine: "njk",
-  // Project page on GitHub Pages; override with --pathprefix for other hosts.
-  pathPrefix: "/buttonMaker/",
+  // Served at the root of the custom domain button.tueftelei.de; override with
+  // --pathprefix for a host that serves the site under a subpath.
+  pathPrefix: "/",
 };

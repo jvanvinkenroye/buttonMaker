@@ -7,7 +7,7 @@ import { mkdir } from "node:fs/promises";
 import { chromium } from "@playwright/test";
 
 const PORT = 5190;
-const BASE = `http://127.0.0.1:${PORT}/buttonMaker/`;
+const BASE = `http://127.0.0.1:${PORT}/`;
 const HELPER = readFileSync(new URL("helper.js", import.meta.url), "utf8");
 const DESKTOP = { width: 1280, height: 820 };
 
