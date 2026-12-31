@@ -28,6 +28,7 @@
   "sec_image": "Bild",
   "choose_image": "Bild wählen",
   "or_drop": "oder hierher ziehen",
+  "image_error": "Dieses Bild kann der Browser nicht öffnen. Bitte JPG, PNG oder WebP verwenden.",
   "fill": "Füllen",
   "fill_title": "Bild bedeckt die ganze Papiereinlage",
   "contain": "Ganz zeigen",

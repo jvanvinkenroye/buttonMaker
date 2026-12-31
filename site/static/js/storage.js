@@ -40,6 +40,7 @@ export class DesignStorage {
 
   constructor(db) {
     this.db = db;
+    this.storedImages = new Set(); // ids this page knows to be in the database
   }
 
   // Returns { snapshot, images: Map(id -> Blob) } or null.
@@ -50,6 +51,7 @@ export class DesignStorage {
     const store = tx.objectStore("images");
     const keys = await request(store.getAllKeys());
     const blobs = await request(store.getAll());
+    this.storedImages = new Set(keys);
     return { snapshot, images: new Map(keys.map((k, i) => [k, blobs[i]])) };
   }
 
@@ -67,16 +69,37 @@ export class DesignStorage {
 
   // Saves the snapshot and exactly the images it references.
   async save(snapshot, imageIds, imageStore) {
+    await Promise.all([
+      this.write(snapshot, imageIds, imageStore),
+      this.syncImages(imageIds, imageStore),
+    ]);
+  }
+
+  // Everything is requested and committed at once: when the page is being left, a
+  // transaction that still waits for a result would be aborted.
+  async write(snapshot, imageIds, imageStore) {
     const tx = this.db.transaction(["docs", "images"], "readwrite");
+    const added = imageIds.filter((id) => !this.storedImages.has(id) && imageStore.has(id));
+    for (const id of added) tx.objectStore("images").put(imageStore.blob(id), id);
+    tx.objectStore("docs").put(snapshot, DOC_KEY);
+    tx.commit?.();
+    await done(tx);
+    for (const id of added) this.storedImages.add(id);
+  }
+
+  // Removes unreferenced images and puts back any that another tab has removed.
+  async syncImages(imageIds, imageStore) {
+    const tx = this.db.transaction("images", "readwrite");
     const images = tx.objectStore("images");
     const stored = new Set(await request(images.getAllKeys()));
     for (const id of imageIds) {
       if (!stored.has(id) && imageStore.has(id)) images.put(imageStore.blob(id), id);
     }
     for (const id of stored) {
-      if (!imageIds.includes(id)) images.delete(id);
+      if (imageIds.includes(id)) continue;
+      images.delete(id);
+      this.storedImages.delete(id);
     }
-    tx.objectStore("docs").put(snapshot, DOC_KEY);
     await done(tx);
   }
 }

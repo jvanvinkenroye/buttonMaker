@@ -78,6 +78,10 @@ export class ButtonEditor {
       preserveObjectStacking: true,
       backgroundColor: "#ffffff",
       targetFindTolerance: 6,
+      // One object at a time: the document model, layer order and curved text do not
+      // support a group selection.
+      selection: false,
+      selectionKey: null,
     });
     // Everything outside the paper insert is clipped, on screen and in the export.
     this.canvas.clipPath = new Circle({

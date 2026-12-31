@@ -91,10 +91,19 @@ $("size").addEventListener("change", (e) => {
 const images = new ImageStore();
 
 async function loadFile(file) {
-  if (!file || !file.type.startsWith("image/")) return;
-  // Blob URL instead of an upload: the image never leaves the browser.
-  const id = images.add(await prepareImage(file));
-  await editor.addImage(images.url(id), id);
+  if (!file) return;
+  $("image-error").hidden = true;
+  try {
+    if (!file.type.startsWith("image/")) throw new Error(`Not an image: ${file.type}`);
+    // Blob URL instead of an upload: the image never leaves the browser.
+    const id = images.add(await prepareImage(file));
+    await editor.addImage(images.url(id), id);
+  } catch (err) {
+    // Also formats the browser cannot decode, e.g. SVG files or HEIC outside Safari.
+    console.warn("Could not load the image", err);
+    $("image-error").textContent = t("image_error");
+    $("image-error").hidden = false;
+  }
 }
 
 $("upload").addEventListener("change", (e) => {
@@ -312,11 +321,20 @@ $("forward").addEventListener("click", () => editor.moveActive(1));
 $("backward").addEventListener("click", () => editor.moveActive(-1));
 $("delete").addEventListener("click", () => editor.removeActive());
 
+// Fields where typing, Delete and Ctrl+Z belong to the field itself. Sliders, colour
+// pickers and checkboxes keep the focus after use but must not swallow the shortcuts.
+function isTyping() {
+  const el = document.activeElement;
+  return (
+    el?.tagName === "TEXTAREA" ||
+    (el?.tagName === "INPUT" && ["text", "number"].includes(el.type)) ||
+    Boolean(activeText()?.isEditing)
+  );
+}
+
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Delete" && e.key !== "Backspace") return;
-  const tag = document.activeElement?.tagName;
-  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-  if (activeText()?.isEditing) return;
+  if (isTyping()) return;
   e.preventDefault();
   editor.removeActive();
 });
@@ -396,7 +414,9 @@ function scheduleSave(doc) {
 }
 // Leaving the page (or switching apps on a phone) must not drop the last change.
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "hidden") saveNow();
+  if (document.visibilityState !== "hidden") return;
+  flushRecord();
+  saveNow();
 });
 
 // Fabric fires several events per user action (and one per slider step); recording
@@ -404,12 +424,17 @@ document.addEventListener("visibilitychange", () => {
 let recordTimer = 0;
 function record() {
   clearTimeout(recordTimer);
-  recordTimer = setTimeout(() => {
-    const doc = serialize(editor);
-    history.push(JSON.stringify(doc));
-    scheduleSave(doc);
-    syncDocumentControls();
-  }, 250);
+  recordTimer = setTimeout(flushRecord, 250);
+}
+// Records a change that is still waiting for the pause; does nothing otherwise.
+function flushRecord() {
+  if (!recordTimer) return;
+  clearTimeout(recordTimer);
+  recordTimer = 0;
+  const doc = serialize(editor);
+  history.push(JSON.stringify(doc));
+  scheduleSave(doc);
+  syncDocumentControls();
 }
 editor.onChange(() => {
   if (!applying) record();
@@ -417,7 +442,6 @@ editor.onChange(() => {
 
 async function applySnapshot(snapshot) {
   if (!snapshot) return;
-  clearTimeout(recordTimer);
   applying = true;
   try {
     await restore(editor, JSON.parse(snapshot), images, sizeByKey);
@@ -428,8 +452,15 @@ async function applySnapshot(snapshot) {
   syncDocumentControls();
 }
 
-const undo = () => applySnapshot(history.undo());
-const redo = () => applySnapshot(history.redo());
+// A change made just before must be in the history first, or it would be lost.
+const undo = () => {
+  flushRecord();
+  return applySnapshot(history.undo());
+};
+const redo = () => {
+  flushRecord();
+  return applySnapshot(history.redo());
+};
 $("undo").addEventListener("click", undo);
 $("redo").addEventListener("click", redo);
 
@@ -440,9 +471,7 @@ document.addEventListener("keydown", (e) => {
   const isRedo = (key === "z" && e.shiftKey) || (key === "y" && !e.shiftKey);
   if (!isUndo && !isRedo) return;
   // Text fields and text being edited on the canvas keep their own undo.
-  const tag = document.activeElement?.tagName;
-  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-  if (activeText()?.isEditing) return;
+  if (isTyping()) return;
   e.preventDefault();
   if (isUndo) undo();
   else redo();
@@ -453,13 +482,14 @@ async function restoreSaved() {
   if (!saved) return;
   for (const [id, blob] of saved.images) images.add(blob, id);
   const doc = JSON.parse(saved.snapshot);
-  if (!doc.objects?.length) return;
   applying = true;
   try {
     await restore(editor, doc, images, sizeByKey);
   } finally {
     applying = false;
   }
+  // Size and background alone come back silently.
+  if (!doc.objects.length) return;
   const notice = $("restored");
   notice.textContent = t("restored");
   notice.hidden = false;

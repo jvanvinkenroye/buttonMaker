@@ -26,7 +26,8 @@ export const CURVE_DEFAULTS = {
 //         offsetDeg, spacing }
 // center: circle centre in canvas coordinates, safeRadius: radius in px
 export function buildCurvedText(spec, center, safeRadius) {
-  const chars = [...spec.text].map(
+  // An arc has one line; a line break would count as a glyph two lines high.
+  const chars = [...spec.text.replace(/\s*\n\s*/g, " ")].map(
     (ch) =>
       new FabricText(ch, {
         fontFamily: spec.fontFamily,

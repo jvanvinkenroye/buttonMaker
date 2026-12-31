@@ -28,6 +28,7 @@
   "sec_image": "Image",
   "choose_image": "Choose image",
   "or_drop": "or drop it here",
+  "image_error": "The browser cannot open this image. Please use JPG, PNG or WebP.",
   "fill": "Fill",
   "fill_title": "Image covers the whole paper insert",
   "contain": "Show all",

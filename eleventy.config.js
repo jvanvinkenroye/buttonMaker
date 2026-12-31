@@ -41,6 +41,7 @@ export const CLIENT_KEYS = [
   "export_info",
   "sheet_info",
   "restored",
+  "image_error",
   "warn_low_dpi",
   "warn_text_outside",
   "sheet_qty",
